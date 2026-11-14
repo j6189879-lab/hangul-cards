@@ -1,0 +1,204 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Inter", "Noto Sans KR", -apple-system, "PingFang SC", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 顶部安全区 */
+.topbar {
+  padding-top: calc(env(safe-area-inset-top) + 40px);
+}
+
+/* 视图切换（app.js 依赖 .active） */
+.view {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.view.active { display: flex; }
+
+/* 卡片滑动容器 */
+.deck {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px 20px;
+  touch-action: none;
+}
+
+/* 3D 透视 */
+.card-scene {
+  width: 100%;
+  height: 60vh;
+  max-height: 100%;
+  perspective: 1200px;
+}
+
+/* 翻转卡片 */
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .5s ease-in-out;
+  cursor: pointer;
+}
+.card.flipped { transform: rotateY(180deg); }
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  padding: 32px 24px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-front { z-index: 2; }
+.card-back { transform: rotateY(180deg); z-index: 1; }
+.card.flipped .card-front { z-index: 1; }
+.card.flipped .card-back { z-index: 2; }
+
+/* 正面大字号（默认兜底，实际由 app.js 内联覆盖） */
+.word {
+  font-size: min(33vw, 36vh);
+  line-height: 1.1;
+  text-align: center;
+  word-break: break-all;
+}
+
+.hint {
+  position: absolute;
+  bottom: 26px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+/* 喇叭按钮 */
+.speaker-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform .15s;
+}
+.speaker-btn:active { transform: scale(.88); }
+
+/* 背面文字淡入 */
+.back-content { display: flex; flex-direction: column; text-align: center; }
+.card.flipped .back-content {
+  animation: backFade .5s ease .15s both;
+}
+@keyframes backFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 底部操作胶囊（app.js 依赖 .hidden） */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+}
+.actions.hidden { display: none; }
+
+/* 底部 Tab */
+.tabbar {
+  display: flex;
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 0 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color .2s;
+}
+.tab.active { color: #2C2C2C; }
+
+/* 完成遮罩 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 24px;
+}
+.overlay.show { display: flex; }
+
+/* 轻提示 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 100px;
+  transform: translateX(-50%);
+  background: rgba(44, 44, 44, 0.92);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+  z-index: 100;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+/* 文本域允许选择 */
+#importTextarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+#importTextarea:focus {
+  outline: none;
+  box-shadow: 0 2px 12px rgb(0, 0, 0, 0.03), 0 0 0 2px rgba(163, 177, 198, 0.35);
+}

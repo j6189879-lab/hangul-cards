@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F9F8F6">
+  <title>Hangul Cards</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#F9F8F6] text-[#2C2C2C] antialiased">
+  <div class="app">
+    <!-- 学习/复习页 -->
+    <main class="view active" id="view-learn">
+      <header class="topbar flex items-end justify-between px-6 pb-4">
+        <div class="text-[15px] font-medium tracking-[0.02em] text-[#B8B8B8]">Hangul Cards</div>
+        <div class="flex w-24 flex-col items-end gap-2">
+          <div class="text-[12px] tabular-nums text-[#B8B8B8]" id="progressText">1 / 10</div>
+          <div class="h-[2px] w-full overflow-hidden rounded-full bg-[#EEECE8]">
+            <div class="h-full rounded-full bg-[#A3B1C6] transition-all duration-300 ease-out" id="progressFill" style="width: 0;"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="deck" id="deck">
+        <div class="card-scene">
+          <div class="card" id="card">
+            <div class="card-face card-front flex flex-col items-center justify-center rounded-[32px] bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+              <button class="speaker-btn text-[#B8B8B8]" id="speakerFront" aria-label="朗读韩文">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+              </button>
+              <div class="word font-medium text-[#2C2C2C]" id="wordFront">ㅏ</div>
+              <div class="hint text-[13px] text-[#B8B8B8]">点击查看释义 · 左右滑动切换</div>
+            </div>
+            <div class="card-face card-back flex flex-col items-center justify-center rounded-[32px] bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+              <button class="speaker-btn text-[#B8B8B8]" id="speakerBack" aria-label="朗读韩文">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+              </button>
+              <div class="back-content">
+                <div class="meaning-en text-4xl font-semibold tracking-tight text-[#2C2C2C]" id="meaningEn">a</div>
+                <div class="meaning-zh mt-4 text-2xl text-[#8E8E8E]" id="meaningZh">啊</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions hidden" id="actions">
+        <div class="flex items-center gap-2 rounded-full bg-white/80 px-2 py-2 shadow-[0_2px_16px_rgb(0,0,0,0.05)] backdrop-blur-sm">
+          <button class="h-12 rounded-full bg-[#F7EBEB] px-8 text-[15px] font-medium text-[#8B5A5A] transition-transform active:scale-95" id="btnUnknown">不认识</button>
+          <button class="h-12 rounded-full bg-[#E8F0EA] px-8 text-[15px] font-medium text-[#4A6B53] transition-transform active:scale-95" id="btnKnown">认识</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 导入页 -->
+    <section class="view" id="view-import">
+      <header class="topbar flex items-center px-6 pb-6">
+        <div class="text-[15px] font-medium tracking-[0.02em] text-[#B8B8B8]">导入卡片</div>
+      </header>
+      <div class="flex flex-1 flex-col gap-4 px-6 pb-8">
+        <p class="text-[13px] leading-relaxed text-[#8E8E8E]">
+          每行一张，格式：<code class="rounded-md bg-white px-1.5 py-0.5 text-[13px] text-[#8E8E8E]">韩文,英文,中文</code>（英文/中文可留空）
+        </p>
+        <textarea id="importTextarea" spellcheck="false" placeholder="사과,apple,苹果&#10;커피,coffee,咖啡&#10;물,water," class="min-h-[200px] flex-1 resize-none rounded-[20px] border-0 bg-white p-5 text-[17px] leading-relaxed text-[#2C2C2C] shadow-[0_2px_12px_rgb(0,0,0,0.03)]"></textarea>
+        <button class="h-12 w-full rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]" id="btnImport">导入</button>
+        <div class="min-h-[20px] text-[13px] text-[#8E8E8E]" id="importMsg"></div>
+      </div>
+    </section>
+
+    <nav class="tabbar border-t border-black/5 bg-white/70 backdrop-blur-md">
+      <button class="tab active text-[#B0B0B0]" data-tab="learn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+        <span>学习</span>
+      </button>
+      <button class="tab text-[#B0B0B0]" data-tab="import">
+        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+        <span>导入</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 完成遮罩 -->
+  <div class="overlay" id="overlay">
+    <div class="w-full max-w-[340px] rounded-[32px] bg-white p-9 text-center shadow-[0_20px_60px_rgb(0,0,0,0.12)]">
+      <div class="text-2xl font-semibold text-[#2C2C2C]" id="overlayTitle">🎉 本组完成</div>
+      <div class="mt-2 text-[15px] text-[#8E8E8E]" id="overlayStats"></div>
+      <button class="mt-6 h-12 w-full rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]" id="overlayBtn">再来一组</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
