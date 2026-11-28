@@ -33,6 +33,7 @@
   var drag = null;
   var advanceTimer = null;
   var advancing = false;
+  var libraryDirty = false;
 
   // ---- DOM ----
   var deck = document.getElementById('deck');
@@ -54,6 +55,16 @@
   var overlayTitle = document.getElementById('overlayTitle');
   var overlayStats = document.getElementById('overlayStats');
   var overlayBtn = document.getElementById('overlayBtn');
+  var statTotal = document.getElementById('statTotal');
+  var statKnown = document.getElementById('statKnown');
+  var statUnknown = document.getElementById('statUnknown');
+  var libraryList = document.getElementById('libraryList');
+  var btnResetAll = document.getElementById('btnResetAll');
+  var confirmOverlay = document.getElementById('confirmOverlay');
+  var confirmTitle = document.getElementById('confirmTitle');
+  var confirmMsg = document.getElementById('confirmMsg');
+  var btnConfirmCancel = document.getElementById('btnConfirmCancel');
+  var btnConfirmOk = document.getElementById('btnConfirmOk');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
 
   // ---- 存储 ----
@@ -295,11 +306,144 @@
     importTextarea.value = '';
   }
 
+  // ---- 词库 ----
+  var confirmCallback = null;
+
+  function renderLibrary() {
+    var total = cards.length;
+    var known = 0, unknown = 0;
+    cards.forEach(function (c) {
+      if (c.status === 1) known++;
+      else if (c.status === 2) unknown++;
+    });
+    statTotal.textContent = total;
+    statKnown.textContent = known;
+    statUnknown.textContent = unknown;
+
+    libraryList.innerHTML = '';
+    var unknownCards = cards.filter(function (c) { return c.status === 2; });
+
+    if (unknownCards.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'flex flex-1 flex-col items-center justify-center py-16 text-center';
+      var emoji = document.createElement('div');
+      emoji.className = 'text-3xl';
+      emoji.textContent = '🍃';
+      var label = document.createElement('div');
+      label.className = 'mt-2 text-[14px] text-[#B8B8B8]';
+      label.textContent = '暂无生词，去学习页刷卡片吧';
+      empty.appendChild(emoji);
+      empty.appendChild(label);
+      libraryList.appendChild(empty);
+      return;
+    }
+
+    unknownCards.forEach(function (c) {
+      libraryList.appendChild(buildLibraryRow(c));
+    });
+  }
+
+  function buildLibraryRow(card) {
+    var row = document.createElement('div');
+    row.className = 'flex shrink-0 items-center gap-3 rounded-[20px] bg-white p-4 shadow-[0_2px_12px_rgb(0,0,0,0.03)]';
+
+    var info = document.createElement('div');
+    info.className = 'min-w-0 flex-1';
+
+    var word = document.createElement('div');
+    word.className = 'truncate text-[22px] font-semibold leading-tight text-[#2C2C2C]';
+    word.textContent = card.word;
+
+    var meaning = document.createElement('div');
+    meaning.className = 'mt-1 truncate text-[13px] text-[#8E8E8E]';
+    meaning.textContent = [card.meaning_en, card.meaning_zh].filter(Boolean).join(' · ') || '—';
+
+    info.appendChild(word);
+    info.appendChild(meaning);
+
+    var btnKnown = document.createElement('button');
+    btnKnown.className = 'shrink-0 rounded-full bg-[#E8F0EA] px-4 py-2 text-[13px] font-medium text-[#4A6B53] transition-transform active:scale-95';
+    btnKnown.textContent = '认识';
+    btnKnown.addEventListener('click', function () { markKnown(card.id); });
+
+    var btnDelete = document.createElement('button');
+    btnDelete.className = 'shrink-0 flex h-9 w-9 items-center justify-center rounded-full text-[#C9B9B9] transition-colors active:bg-[#F7EBEB] active:text-[#8B5A5A]';
+    btnDelete.setAttribute('aria-label', '删除');
+    btnDelete.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>';
+    btnDelete.addEventListener('click', function () { deleteCard(card.id); });
+
+    row.appendChild(info);
+    row.appendChild(btnKnown);
+    row.appendChild(btnDelete);
+    return row;
+  }
+
+  function findCard(id) {
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].id === id) return cards[i];
+    }
+    return null;
+  }
+
+  function markKnown(id) {
+    var card = findCard(id);
+    if (!card) return;
+    card.status = 1;
+    saveCards();
+    libraryDirty = true;
+    renderLibrary();
+    showToast('已移出生词本');
+  }
+
+  function deleteCard(id) {
+    var card = findCard(id);
+    if (!card) return;
+    confirmAction('删除卡片', '确定删除「' + card.word + '」吗？删除后不可恢复。', function () {
+      cards = cards.filter(function (c) { return c.id !== id; });
+      saveCards();
+      libraryDirty = true;
+      renderLibrary();
+      showToast('已删除');
+    }, true);
+  }
+
+  function resetAllProgress() {
+    confirmAction('重置学习进度', '将把所有词的状态重置为「未学习」，确定继续吗？', function () {
+      cards.forEach(function (c) { c.status = 0; });
+      saveCards();
+      libraryDirty = true;
+      renderLibrary();
+      showToast('已重置学习进度');
+    }, true);
+  }
+
+  function confirmAction(title, msg, onConfirm, danger) {
+    confirmTitle.textContent = title;
+    confirmMsg.textContent = msg;
+    confirmCallback = onConfirm;
+    btnConfirmOk.className = danger
+      ? 'h-12 flex-1 rounded-full bg-[#8B5A5A] text-[15px] font-medium text-white transition-transform active:scale-[0.98]'
+      : 'h-12 flex-1 rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]';
+    confirmOverlay.classList.add('show');
+  }
+
+  function closeConfirm() {
+    confirmOverlay.classList.remove('show');
+    confirmCallback = null;
+  }
+
   // ---- Tab ----
   function switchTab(name) {
     tabs.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-tab') === name); });
     document.getElementById('view-learn').classList.toggle('active', name === 'learn');
     document.getElementById('view-import').classList.toggle('active', name === 'import');
+    document.getElementById('view-library').classList.toggle('active', name === 'library');
+    if (name === 'library') {
+      renderLibrary();
+    } else if (name === 'learn' && libraryDirty) {
+      libraryDirty = false;
+      startSession();
+    }
   }
 
   // ---- 轻提示 ----
@@ -386,6 +530,13 @@
   btnImport.addEventListener('click', doImport);
   tabs.forEach(function (t) {
     t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); });
+  });
+  btnResetAll.addEventListener('click', resetAllProgress);
+  btnConfirmCancel.addEventListener('click', closeConfirm);
+  btnConfirmOk.addEventListener('click', function () {
+    var cb = confirmCallback;
+    closeConfirm();
+    if (cb) cb();
   });
 
   // 预热语音列表（部分浏览器异步加载）

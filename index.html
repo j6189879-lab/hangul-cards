@@ -73,10 +73,45 @@
       </div>
     </section>
 
+    <!-- 词库页 -->
+    <section class="view" id="view-library">
+      <header class="topbar flex items-center px-6 pb-5">
+        <div class="text-[15px] font-medium tracking-[0.02em] text-[#B8B8B8]">我的词库</div>
+      </header>
+
+      <div class="grid grid-cols-3 gap-3 px-6">
+        <div class="rounded-[20px] bg-white p-4 shadow-[0_2px_12px_rgb(0,0,0,0.03)]">
+          <div class="text-[12px] text-[#8E8E8E]">总词数</div>
+          <div class="mt-1 text-[26px] font-semibold leading-none text-[#2C2C2C]" id="statTotal">0</div>
+        </div>
+        <div class="rounded-[20px] bg-white p-4 shadow-[0_2px_12px_rgb(0,0,0,0.03)]">
+          <div class="text-[12px] text-[#8E8E8E]">已掌握</div>
+          <div class="mt-1 text-[26px] font-semibold leading-none text-[#4A6B53]" id="statKnown">0</div>
+        </div>
+        <div class="rounded-[20px] bg-white p-4 shadow-[0_2px_12px_rgb(0,0,0,0.03)]">
+          <div class="text-[12px] text-[#8E8E8E]">生词本</div>
+          <div class="mt-1 text-[26px] font-semibold leading-none text-[#8B5A5A]" id="statUnknown">0</div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex min-h-0 flex-1 flex-col px-6">
+        <div class="mb-3 text-[13px] font-medium text-[#8E8E8E]">生词本</div>
+        <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-4" id="libraryList"></div>
+      </div>
+
+      <div class="px-6 pb-8">
+        <button class="h-12 w-full rounded-full bg-[#F7EBEB] text-[14px] font-medium text-[#8B5A5A] transition-transform active:scale-[0.98]" id="btnResetAll">重置所有学习进度</button>
+      </div>
+    </section>
+
     <nav class="tabbar border-t border-black/5 bg-white/70 backdrop-blur-md">
       <button class="tab active text-[#B0B0B0]" data-tab="learn">
         <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
         <span>学习</span>
+      </button>
+      <button class="tab text-[#B0B0B0]" data-tab="library">
+        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+        <span>词库</span>
       </button>
       <button class="tab text-[#B0B0B0]" data-tab="import">
         <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
@@ -91,6 +126,18 @@
       <div class="text-2xl font-semibold text-[#2C2C2C]" id="overlayTitle">🎉 本组完成</div>
       <div class="mt-2 text-[15px] text-[#8E8E8E]" id="overlayStats"></div>
       <button class="mt-6 h-12 w-full rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]" id="overlayBtn">再来一组</button>
+    </div>
+  </div>
+
+  <!-- 二次确认遮罩 -->
+  <div class="overlay" id="confirmOverlay">
+    <div class="w-full max-w-[340px] rounded-[32px] bg-white p-8 text-center shadow-[0_20px_60px_rgb(0,0,0,0.12)]">
+      <div class="text-lg font-semibold text-[#2C2C2C]" id="confirmTitle">确认</div>
+      <div class="mt-2 text-[14px] leading-relaxed text-[#8E8E8E]" id="confirmMsg"></div>
+      <div class="mt-6 flex gap-3">
+        <button class="h-12 flex-1 rounded-full bg-[#F1F0EE] text-[15px] font-medium text-[#8E8E8E] transition-transform active:scale-[0.98]" id="btnConfirmCancel">取消</button>
+        <button class="h-12 flex-1 rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]" id="btnConfirmOk">确认</button>
+      </div>
     </div>
   </div>
 
