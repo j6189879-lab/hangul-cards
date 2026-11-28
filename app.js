@@ -32,6 +32,7 @@
   var sessionRated = {};
   var drag = null;
   var advanceTimer = null;
+  var advancing = false;
 
   // ---- DOM ----
   var deck = document.getElementById('deck');
@@ -143,8 +144,12 @@
   function renderCard() {
     currentCard = session[sessionIndex];
     if (!currentCard) { showComplete(); return; }
+    // 瞬时复位为正面，避免播放“倒转回正面”的动画导致先露出背面
+    cardEl.style.transition = 'none';
     isFlipped = false;
     cardEl.classList.remove('flipped');
+    void cardEl.offsetWidth; // 强制回流，确保本帧内完成复位
+    cardEl.style.transition = '';
     actionsEl.classList.add('hidden');
     wordFront.textContent = currentCard.word;
     meaningEn.textContent = currentCard.meaning_en || '—';
@@ -177,7 +182,39 @@
     if (status === 1) knownCount++; else unknownCount++;
     currentCard.status = status;
     saveCards();
-    nextCard();
+    animateAdvance(status);
+  }
+
+  function animateAdvance(status) {
+    if (advancing) return;
+    advancing = true;
+    clearTimeout(advanceTimer);
+    var dir = status === 1 ? 1 : -1;
+    var off = window.innerWidth + 60;
+    var outX = dir * off;
+    var inX = -dir * off;
+
+    // 1) 当前卡片按选择方向滑出屏幕（认识向右、不认识向左）
+    deck.style.transition = 'transform .25s cubic-bezier(.4,0,.2,1)';
+    deck.style.transform = 'translateX(' + outX + 'px)';
+
+    setTimeout(function () {
+      // 2) 完全出屏后：瞬时移到反方向屏外，并加载下一张（正面、无动画）
+      deck.style.transition = 'none';
+      deck.style.transform = 'translateX(' + inX + 'px)';
+      goToCard(sessionIndex + 1);
+
+      // 3) 从反方向平滑滑入归位
+      void deck.offsetWidth;
+      deck.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1)';
+      deck.style.transform = 'translateX(0)';
+
+      setTimeout(function () {
+        deck.style.transition = 'none';
+        deck.style.transform = '';
+        advancing = false;
+      }, 320);
+    }, 250);
   }
 
   function goToCard(idx) {
