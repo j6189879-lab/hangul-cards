@@ -33,7 +33,6 @@
   var drag = null;
   var advanceTimer = null;
   var advancing = false;
-  var libraryDirty = false;
 
   // ---- DOM ----
   var deck = document.getElementById('deck');
@@ -55,6 +54,7 @@
   var overlayTitle = document.getElementById('overlayTitle');
   var overlayStats = document.getElementById('overlayStats');
   var overlayBtn = document.getElementById('overlayBtn');
+  var overlayBtn2 = document.getElementById('overlayBtn2');
   var statTotal = document.getElementById('statTotal');
   var statKnown = document.getElementById('statKnown');
   var statUnknown = document.getElementById('statUnknown');
@@ -242,16 +242,25 @@
     var remaining = cards.filter(function (c) { return c.status === 0 || c.status === 2; }).length;
     if (remaining === 0) {
       overlayTitle.textContent = '🎉 全部掌握';
-      overlayStats.textContent = '';
-      overlayBtn.textContent = '重新学习全部';
-      overlayBtn.onclick = resetAll;
+      overlayStats.textContent = '已掌握全部 ' + cards.length + ' 个单词';
+      overlayBtn.textContent = '查看词库';
+      overlayBtn.onclick = viewLibrary;
+      overlayBtn2.style.display = 'block';
+      overlayBtn2.textContent = '重新学习全部';
+      overlayBtn2.onclick = resetAll;
     } else {
       overlayTitle.textContent = '🎉 本组完成';
       overlayStats.textContent = '认识 ' + knownCount + ' · 不认识 ' + unknownCount;
       overlayBtn.textContent = '再来一组';
       overlayBtn.onclick = startSession;
+      overlayBtn2.style.display = 'none';
     }
     overlay.classList.add('show');
+  }
+
+  function viewLibrary() {
+    overlay.classList.remove('show');
+    switchTab('library');
   }
 
   function resetAll() {
@@ -390,7 +399,6 @@
     if (!card) return;
     card.status = 1;
     saveCards();
-    libraryDirty = true;
     renderLibrary();
     showToast('已移出生词本');
   }
@@ -401,7 +409,6 @@
     confirmAction('删除卡片', '确定删除「' + card.word + '」吗？删除后不可恢复。', function () {
       cards = cards.filter(function (c) { return c.id !== id; });
       saveCards();
-      libraryDirty = true;
       renderLibrary();
       showToast('已删除');
     }, true);
@@ -411,7 +418,6 @@
     confirmAction('重置学习进度', '将把所有词的状态重置为「未学习」，确定继续吗？', function () {
       cards.forEach(function (c) { c.status = 0; });
       saveCards();
-      libraryDirty = true;
       renderLibrary();
       showToast('已重置学习进度');
     }, true);
@@ -440,8 +446,7 @@
     document.getElementById('view-library').classList.toggle('active', name === 'library');
     if (name === 'library') {
       renderLibrary();
-    } else if (name === 'learn' && libraryDirty) {
-      libraryDirty = false;
+    } else if (name === 'learn') {
       startSession();
     }
   }
@@ -550,5 +555,4 @@
   // ---- 初始化 ----
   loadCards();
   switchTab('learn');
-  startSession();
 })();
