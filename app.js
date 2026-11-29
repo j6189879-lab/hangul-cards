@@ -338,9 +338,8 @@
     statUnknown.textContent = unknown;
 
     libraryList.innerHTML = '';
-    var unknownCards = cards.filter(function (c) { return c.status === 2; });
 
-    if (unknownCards.length === 0) {
+    if (cards.length === 0) {
       var empty = document.createElement('div');
       empty.className = 'flex flex-1 flex-col items-center justify-center py-16 text-center';
       var emoji = document.createElement('div');
@@ -348,14 +347,14 @@
       emoji.textContent = '🍃';
       var label = document.createElement('div');
       label.className = 'mt-2 text-[14px] text-[#B8B8B8]';
-      label.textContent = '暂无生词，去学习页刷卡片吧';
+      label.textContent = '暂无单词，去导入页添加吧';
       empty.appendChild(emoji);
       empty.appendChild(label);
       libraryList.appendChild(empty);
       return;
     }
 
-    unknownCards.forEach(function (c) {
+    cards.forEach(function (c) {
       libraryList.appendChild(buildLibraryRow(c));
     });
   }
@@ -378,10 +377,11 @@
     info.appendChild(word);
     info.appendChild(meaning);
 
-    var btnKnown = document.createElement('button');
-    btnKnown.className = 'shrink-0 rounded-full bg-[#E8F0EA] px-4 py-2 text-[13px] font-medium text-[#4A6B53] transition-transform active:scale-95';
-    btnKnown.textContent = '认识';
-    btnKnown.addEventListener('click', function () { markKnown(card.id); });
+    var badge = document.createElement('button');
+    badge.className = 'shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium transition-transform active:scale-95 ' + statusBadgeClass(card.status);
+    badge.textContent = statusLabel(card.status);
+    badge.setAttribute('aria-label', '切换掌握状态');
+    badge.addEventListener('click', function () { toggleStatus(card.id); });
 
     var btnDelete = document.createElement('button');
     btnDelete.className = 'shrink-0 flex h-9 w-9 items-center justify-center rounded-full text-[#C9B9B9] transition-colors active:bg-[#F7EBEB] active:text-[#8B5A5A]';
@@ -390,7 +390,7 @@
     btnDelete.addEventListener('click', function () { deleteCard(card.id); });
 
     row.appendChild(info);
-    row.appendChild(btnKnown);
+    row.appendChild(badge);
     row.appendChild(btnDelete);
     return row;
   }
@@ -402,13 +402,24 @@
     return null;
   }
 
-  function markKnown(id) {
+  function toggleStatus(id) {
     var card = findCard(id);
     if (!card) return;
-    card.status = 1;
+    card.status = (card.status === 1) ? 2 : 1;
     saveCards();
     renderLibrary();
-    showToast('已移出生词本');
+  }
+
+  function statusLabel(status) {
+    if (status === 1) return '认识';
+    if (status === 2) return '不认识';
+    return '未学';
+  }
+
+  function statusBadgeClass(status) {
+    if (status === 1) return 'bg-[#E8F0EA] text-[#4A6B53]';
+    if (status === 2) return 'bg-[#F7EBEB] text-[#8B5A5A]';
+    return 'bg-[#F1F0EE] text-[#8E8E8E]';
   }
 
   function deleteCard(id) {
