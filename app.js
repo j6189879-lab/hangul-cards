@@ -75,6 +75,13 @@
   var backupTextarea = document.getElementById('backupTextarea');
   var btnBackupCancel = document.getElementById('btnBackupCancel');
   var btnBackupAction = document.getElementById('btnBackupAction');
+  var apiKeyInput = document.getElementById('apiKeyInput');
+  var btnSaveKey = document.getElementById('btnSaveKey');
+  var settingsMsg = document.getElementById('settingsMsg');
+  var btnOpenQuiz = document.getElementById('btnOpenQuiz');
+  var quizView = document.getElementById('quizView');
+  var btnQuizBack = document.getElementById('btnQuizBack');
+  var quizBody = document.getElementById('quizBody');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
 
   // ---- 存储 ----
@@ -526,16 +533,227 @@
     }
   }
 
+  // ---- 设置（API Key） ----
+  var API_KEY_STORAGE = 'hangulCardsApiKey';
+  var settingsMsgTimer = null;
+
+  function getApiKey() {
+    try { return localStorage.getItem(API_KEY_STORAGE) || ''; }
+    catch (e) { return ''; }
+  }
+
+  function saveApiKey() {
+    var key = apiKeyInput.value.trim();
+    try { localStorage.setItem(API_KEY_STORAGE, key); } catch (e) {}
+    settingsMsg.textContent = key ? '✅ 已保存' : '已清空 API Key';
+    clearTimeout(settingsMsgTimer);
+    settingsMsgTimer = setTimeout(function () { settingsMsg.textContent = ''; }, 2200);
+  }
+
+  // ---- AI 测验 ----
+  var QUIZ_API_URL = 'https://api.deepseek.com/chat/completions';
+  var QUIZ_MODEL = 'deepseek-chat';
+  var QUIZ_SYSTEM_PROMPT = '你是一位韩语老师。根据用户给出的单词，编写一段韩语短文（不超过3句话）和对应的填空测验题。严格只返回一个 JSON 对象，不要使用 markdown 代码块，不要输出任何额外文字。JSON 结构：{"text":"韩语短文","translation":"中文翻译","questions":[{"question":"填空题（韩文，空位用 ____ 表示）","answer":"答案（韩文）"}]}';
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function buildQuizUserPrompt(words) {
+    var list = words.map(function (w) {
+      return w.word + (w.meaning_zh ? '（' + w.meaning_zh + '）' : '');
+    }).join('、');
+    return '请根据以下单词生成一篇短文和填空题：\n' + list +
+      '\n\n要求：短文不超过3句话，尽量自然用上这些单词；出 2~4 道填空题，每道针对其中一个单词。';
+  }
+
+  function sampleQuizWords() {
+    var pool = cards.slice();
+    shuffle(pool);
+    return pool.slice(0, 5);
+  }
+
+  function friendlyHttpError(status) {
+    if (status === 401) return 'API Key 无效，请到设置页检查';
+    if (status === 402) return '账户余额不足';
+    if (status === 429) return '请求过于频繁，请稍后再试';
+    if (status >= 500) return '服务暂时不可用，请稍后再试';
+    return '服务返回错误（状态码 ' + status + '）';
+  }
+
+  function parseQuiz(text) {
+    var s = String(text || '').trim();
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+    try {
+      var obj = JSON.parse(s);
+      if (obj && typeof obj.text === 'string' && Array.isArray(obj.questions)) {
+        return { ok: true, data: obj };
+      }
+      throw new Error('bad shape');
+    } catch (e) {
+      return { ok: false, raw: s || String(text) };
+    }
+  }
+
+  function callQuizAPI(apiKey, words, onSuccess, onError) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 60000);
+
+    fetch(QUIZ_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey
+      },
+      body: JSON.stringify({
+        model: QUIZ_MODEL,
+        messages: [
+          { role: 'system', content: QUIZ_SYSTEM_PROMPT },
+          { role: 'user', content: buildQuizUserPrompt(words) }
+        ],
+        temperature: 0.7,
+        stream: false,
+        response_format: { type: 'json_object' }
+      }),
+      signal: controller.signal
+    }).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) {
+        onError(friendlyHttpError(res.status));
+        return null;
+      }
+      return res.json();
+    }).then(function (data) {
+      if (!data) return;
+      var content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!content) { onError('AI 返回内容为空，请重试'); return; }
+      onSuccess(String(content));
+    }).catch(function (e) {
+      clearTimeout(timer);
+      if (e && e.name === 'AbortError') onError('请求超时，请稍后再试');
+      else onError('网络异常，请检查网络连接');
+    });
+  }
+
+  function openQuiz() {
+    quizView.classList.add('show');
+    if (!getApiKey()) renderQuizNoKey();
+    else renderQuizReady();
+  }
+
+  function closeQuiz() {
+    quizView.classList.remove('show');
+  }
+
+  function renderQuizNoKey() {
+    quizBody.innerHTML =
+      '<div class="quiz-empty">' +
+        '<div style="font-size:32px">🔑</div>' +
+        '<p style="margin:12px 0 4px;font-size:15px;color:#2C2C2C">还没有配置 API Key</p>' +
+        '<p style="font-size:12px;color:#B8B8B8">请先到「设置」页填写 DeepSeek API Key</p>' +
+      '</div>' +
+      '<button data-action="go-settings" class="h-12 w-full rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]">去设置</button>';
+  }
+
+  function renderQuizReady() {
+    quizBody.innerHTML =
+      '<div class="quiz-empty">' +
+        '<div style="font-size:32px">✨</div>' +
+        '<p style="margin:12px 0 4px;font-size:15px;color:#2C2C2C">让 AI 根据你的单词本出题</p>' +
+        '<p style="font-size:12px;color:#B8B8B8">会从单词本随机抽几个单词，生成韩语短文和填空题</p>' +
+      '</div>' +
+      '<button data-action="generate" class="h-12 w-full rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]">生成 AI 测验</button>';
+  }
+
+  function renderQuizLoading() {
+    quizBody.innerHTML =
+      '<div class="quiz-loading">' +
+        '<div class="quiz-spinner"></div>' +
+        '<div>AI 老师正在备课...</div>' +
+      '</div>';
+  }
+
+  function renderQuizError(msg) {
+    quizBody.innerHTML =
+      '<div class="quiz-error">⚠️ ' + escapeHtml(msg) + '</div>' +
+      '<button data-action="generate" class="h-12 w-full rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]">重试</button>';
+  }
+
+  function renderQuizResult(content) {
+    var parsed = parseQuiz(content);
+    var html = '';
+
+    if (parsed.ok) {
+      var d = parsed.data;
+      html += '<div class="quiz-card">' +
+        '<div class="quiz-label">韩语短文</div>' +
+        '<div class="quiz-text">' + escapeHtml(d.text || '') + '</div>' +
+        (d.translation ? '<div class="quiz-trans">' + escapeHtml(d.translation) + '</div>' : '') +
+      '</div>';
+
+      var qs = d.questions || [];
+      html += '<div class="quiz-card">' +
+        '<div class="quiz-label">小测验（' + qs.length + ' 题）</div>';
+      qs.forEach(function (q, i) {
+        html += '<div class="quiz-q">' +
+          '<div class="quiz-q-head"><span class="quiz-q-num">' + (i + 1) + '</span>' +
+          '<span class="quiz-q-text">' + escapeHtml(q.question || '') + '</span></div>' +
+          '<button class="quiz-q-answer" data-action="toggle-answer" data-answer="' + escapeHtml(q.answer || '') + '">查看答案</button>' +
+        '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="quiz-card">' +
+        '<div class="quiz-label">AI 返回内容（未解析为结构化题目，已原样展示）</div>' +
+        '<div class="quiz-raw-text">' + escapeHtml(parsed.raw) + '</div>' +
+      '</div>';
+    }
+
+    html += '<button data-action="regen" class="h-12 w-full rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]">重新生成一组</button>';
+    quizBody.innerHTML = html;
+  }
+
+  function generateQuiz() {
+    var key = getApiKey();
+    if (!key) { renderQuizNoKey(); return; }
+    if (cards.length < 2) {
+      renderQuizError('单词太少，请先在词库里导入或积累几个单词');
+      return;
+    }
+    var words = sampleQuizWords();
+    renderQuizLoading();
+    callQuizAPI(key, words, function (content) {
+      renderQuizResult(content);
+    }, function (errMsg) {
+      renderQuizError(errMsg);
+    });
+  }
+
+  function toggleAnswer(el) {
+    if (el.classList.contains('revealed')) {
+      el.classList.remove('revealed');
+      el.textContent = '查看答案';
+    } else {
+      el.classList.add('revealed');
+      el.textContent = el.getAttribute('data-answer') || '（无答案）';
+    }
+  }
+
   // ---- Tab ----
   function switchTab(name) {
     tabs.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-tab') === name); });
     document.getElementById('view-learn').classList.toggle('active', name === 'learn');
     document.getElementById('view-import').classList.toggle('active', name === 'import');
     document.getElementById('view-library').classList.toggle('active', name === 'library');
+    document.getElementById('view-settings').classList.toggle('active', name === 'settings');
     if (name === 'library') {
       renderLibrary();
     } else if (name === 'learn') {
       startSession();
+    } else if (name === 'settings') {
+      apiKeyInput.value = getApiKey();
     }
   }
 
@@ -636,6 +854,17 @@
   btnMenuClose.addEventListener('click', closeMenu);
   btnBackupCancel.addEventListener('click', closeBackup);
   btnBackupAction.addEventListener('click', backupAction);
+  btnSaveKey.addEventListener('click', saveApiKey);
+  btnOpenQuiz.addEventListener('click', openQuiz);
+  btnQuizBack.addEventListener('click', closeQuiz);
+  quizBody.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-action]');
+    if (!el) return;
+    var action = el.getAttribute('data-action');
+    if (action === 'go-settings') { closeQuiz(); switchTab('settings'); }
+    else if (action === 'generate' || action === 'regen') { generateQuiz(); }
+    else if (action === 'toggle-answer') { toggleAnswer(el); }
+  });
 
   // 预热语音列表（部分浏览器异步加载）
   if ('speechSynthesis' in window) {
@@ -647,6 +876,7 @@
 
   // ---- 初始化 ----
   loadCards();
+  apiKeyInput.value = getApiKey();
   switchTab('learn');
 
   // 注册 Service Worker，让「添加到主屏幕」的 App 自动更新
