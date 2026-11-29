@@ -648,4 +648,11 @@
   // ---- 初始化 ----
   loadCards();
   switchTab('learn');
+
+  // 注册 Service Worker，让「添加到主屏幕」的 App 自动更新
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () { /* ignore */ });
+    });
+  }
 })();
