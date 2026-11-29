@@ -75,8 +75,11 @@
 
     <!-- 词库页 -->
     <section class="view" id="view-library">
-      <header class="topbar flex items-center px-6 pb-5">
+      <header class="topbar flex items-center justify-between px-6 pb-5">
         <div class="text-[15px] font-medium tracking-[0.02em] text-[#B8B8B8]">我的词库</div>
+        <button id="btnLibraryMenu" class="flex h-9 w-9 items-center justify-center rounded-full text-[#B8B8B8] transition-colors active:bg-black/5" aria-label="更多">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg>
+        </button>
       </header>
 
       <div class="grid grid-cols-3 gap-3 px-6">
@@ -100,14 +103,6 @@
           <div class="text-[11px] text-[#B8B8B8]">点状态标签切换掌握</div>
         </div>
         <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-4" id="libraryList"></div>
-      </div>
-
-      <div class="px-6 pb-8">
-        <button class="h-12 w-full rounded-full bg-[#F7EBEB] text-[14px] font-medium text-[#8B5A5A] transition-transform active:scale-[0.98]" id="btnResetAll">重置所有学习进度</button>
-        <div class="mt-3 flex gap-3">
-          <button class="h-11 flex-1 rounded-full bg-white text-[14px] font-medium text-[#2C2C2C] shadow-[0_2px_12px_rgb(0,0,0,0.03)] transition-transform active:scale-[0.98]" id="btnExportBackup">导出备份</button>
-          <button class="h-11 flex-1 rounded-full bg-white text-[14px] font-medium text-[#2C2C2C] shadow-[0_2px_12px_rgb(0,0,0,0.03)] transition-transform active:scale-[0.98]" id="btnImportBackup">导入备份</button>
-        </div>
       </div>
     </section>
 
@@ -159,6 +154,17 @@
         <button class="h-11 flex-1 rounded-full bg-[#F1F0EE] text-[14px] font-medium text-[#8E8E8E] transition-transform active:scale-[0.98]" id="btnBackupCancel">关闭</button>
         <button class="h-11 flex-1 rounded-full bg-[#A3B1C6] text-[14px] font-medium text-white transition-transform active:scale-[0.98]" id="btnBackupAction">复制</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 更多操作遮罩（动作面板） -->
+  <div class="overlay" id="menuOverlay">
+    <div class="w-full max-w-[320px]">
+      <div class="overflow-hidden rounded-[24px] bg-white shadow-[0_20px_60px_rgb(0,0,0,0.12)]">
+        <button id="btnMenuExport" class="block w-full px-6 py-4 text-[16px] text-[#2C2C2C] transition-colors active:bg-[#F5F3EF]">导出备份</button>
+        <button id="btnMenuImport" class="block w-full border-t border-black/5 px-6 py-4 text-[16px] text-[#2C2C2C] transition-colors active:bg-[#F5F3EF]">导入备份</button>
+      </div>
+      <button id="btnMenuClose" class="mt-3 block w-full rounded-[24px] bg-white px-6 py-4 text-[16px] font-medium text-[#8E8E8E] shadow-[0_20px_60px_rgb(0,0,0,0.12)] transition-colors active:bg-[#F5F3EF]">取消</button>
     </div>
   </div>
 

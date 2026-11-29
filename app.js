@@ -59,14 +59,16 @@
   var statKnown = document.getElementById('statKnown');
   var statUnknown = document.getElementById('statUnknown');
   var libraryList = document.getElementById('libraryList');
-  var btnResetAll = document.getElementById('btnResetAll');
+  var btnLibraryMenu = document.getElementById('btnLibraryMenu');
   var confirmOverlay = document.getElementById('confirmOverlay');
   var confirmTitle = document.getElementById('confirmTitle');
   var confirmMsg = document.getElementById('confirmMsg');
   var btnConfirmCancel = document.getElementById('btnConfirmCancel');
   var btnConfirmOk = document.getElementById('btnConfirmOk');
-  var btnExportBackup = document.getElementById('btnExportBackup');
-  var btnImportBackup = document.getElementById('btnImportBackup');
+  var menuOverlay = document.getElementById('menuOverlay');
+  var btnMenuExport = document.getElementById('btnMenuExport');
+  var btnMenuImport = document.getElementById('btnMenuImport');
+  var btnMenuClose = document.getElementById('btnMenuClose');
   var backupOverlay = document.getElementById('backupOverlay');
   var backupTitle = document.getElementById('backupTitle');
   var backupHint = document.getElementById('backupHint');
@@ -433,15 +435,6 @@
     }, true);
   }
 
-  function resetAllProgress() {
-    confirmAction('重置学习进度', '将把所有词的状态重置为「未学习」，确定继续吗？', function () {
-      cards.forEach(function (c) { c.status = 0; });
-      saveCards();
-      renderLibrary();
-      showToast('已重置学习进度');
-    }, true);
-  }
-
   function confirmAction(title, msg, onConfirm, danger) {
     confirmTitle.textContent = title;
     confirmMsg.textContent = msg;
@@ -480,6 +473,14 @@
 
   function closeBackup() {
     backupOverlay.classList.remove('show');
+  }
+
+  function openMenu() {
+    menuOverlay.classList.add('show');
+  }
+
+  function closeMenu() {
+    menuOverlay.classList.remove('show');
   }
 
   function backupAction() {
@@ -623,15 +624,16 @@
   tabs.forEach(function (t) {
     t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); });
   });
-  btnResetAll.addEventListener('click', resetAllProgress);
   btnConfirmCancel.addEventListener('click', closeConfirm);
   btnConfirmOk.addEventListener('click', function () {
     var cb = confirmCallback;
     closeConfirm();
     if (cb) cb();
   });
-  btnExportBackup.addEventListener('click', openBackupExport);
-  btnImportBackup.addEventListener('click', openBackupImport);
+  btnLibraryMenu.addEventListener('click', openMenu);
+  btnMenuExport.addEventListener('click', function () { closeMenu(); openBackupExport(); });
+  btnMenuImport.addEventListener('click', function () { closeMenu(); openBackupImport(); });
+  btnMenuClose.addEventListener('click', closeMenu);
   btnBackupCancel.addEventListener('click', closeBackup);
   btnBackupAction.addEventListener('click', backupAction);
 
