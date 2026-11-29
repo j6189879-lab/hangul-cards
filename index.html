@@ -101,6 +101,10 @@
 
       <div class="px-6 pb-8">
         <button class="h-12 w-full rounded-full bg-[#F7EBEB] text-[14px] font-medium text-[#8B5A5A] transition-transform active:scale-[0.98]" id="btnResetAll">重置所有学习进度</button>
+        <div class="mt-3 flex gap-3">
+          <button class="h-11 flex-1 rounded-full bg-white text-[14px] font-medium text-[#2C2C2C] shadow-[0_2px_12px_rgb(0,0,0,0.03)] transition-transform active:scale-[0.98]" id="btnExportBackup">导出备份</button>
+          <button class="h-11 flex-1 rounded-full bg-white text-[14px] font-medium text-[#2C2C2C] shadow-[0_2px_12px_rgb(0,0,0,0.03)] transition-transform active:scale-[0.98]" id="btnImportBackup">导入备份</button>
+        </div>
       </div>
     </section>
 
@@ -138,6 +142,19 @@
       <div class="mt-6 flex gap-3">
         <button class="h-12 flex-1 rounded-full bg-[#F1F0EE] text-[15px] font-medium text-[#8E8E8E] transition-transform active:scale-[0.98]" id="btnConfirmCancel">取消</button>
         <button class="h-12 flex-1 rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]" id="btnConfirmOk">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 备份/恢复遮罩 -->
+  <div class="overlay" id="backupOverlay">
+    <div class="w-full max-w-[360px] rounded-[32px] bg-white p-7 text-center shadow-[0_20px_60px_rgb(0,0,0,0.12)]">
+      <div class="text-lg font-semibold text-[#2C2C2C]" id="backupTitle">导出备份</div>
+      <div class="mt-1 text-[13px] text-[#8E8E8E]" id="backupHint"></div>
+      <textarea id="backupTextarea" spellcheck="false" class="mt-4 h-40 w-full resize-none rounded-[16px] border-0 bg-[#F5F3EF] p-4 text-left text-[12px] leading-relaxed text-[#2C2C2C]"></textarea>
+      <div class="mt-4 flex gap-3">
+        <button class="h-11 flex-1 rounded-full bg-[#F1F0EE] text-[14px] font-medium text-[#8E8E8E] transition-transform active:scale-[0.98]" id="btnBackupCancel">关闭</button>
+        <button class="h-11 flex-1 rounded-full bg-[#A3B1C6] text-[14px] font-medium text-white transition-transform active:scale-[0.98]" id="btnBackupAction">复制</button>
       </div>
     </div>
   </div>

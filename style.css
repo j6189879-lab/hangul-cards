@@ -194,11 +194,13 @@ body {
 .toast.show { opacity: 1; }
 
 /* 文本域允许选择 */
-#importTextarea {
+#importTextarea,
+#backupTextarea {
   user-select: text;
   -webkit-user-select: text;
 }
-#importTextarea:focus {
+#importTextarea:focus,
+#backupTextarea:focus {
   outline: none;
   box-shadow: 0 2px 12px rgb(0, 0, 0, 0.03), 0 0 0 2px rgba(163, 177, 198, 0.35);
 }

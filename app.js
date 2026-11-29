@@ -65,6 +65,14 @@
   var confirmMsg = document.getElementById('confirmMsg');
   var btnConfirmCancel = document.getElementById('btnConfirmCancel');
   var btnConfirmOk = document.getElementById('btnConfirmOk');
+  var btnExportBackup = document.getElementById('btnExportBackup');
+  var btnImportBackup = document.getElementById('btnImportBackup');
+  var backupOverlay = document.getElementById('backupOverlay');
+  var backupTitle = document.getElementById('backupTitle');
+  var backupHint = document.getElementById('backupHint');
+  var backupTextarea = document.getElementById('backupTextarea');
+  var btnBackupCancel = document.getElementById('btnBackupCancel');
+  var btnBackupAction = document.getElementById('btnBackupAction');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
 
   // ---- 存储 ----
@@ -438,6 +446,74 @@
     confirmCallback = null;
   }
 
+  // ---- 备份与恢复 ----
+  var backupMode = 'export';
+
+  function openBackupExport() {
+    backupMode = 'export';
+    backupTitle.textContent = '导出备份';
+    backupHint.textContent = '复制下面的数据，粘贴保存到备忘录或文件中';
+    backupTextarea.value = JSON.stringify(cards, null, 2);
+    btnBackupAction.textContent = '复制';
+    backupOverlay.classList.add('show');
+  }
+
+  function openBackupImport() {
+    backupMode = 'import';
+    backupTitle.textContent = '恢复备份';
+    backupHint.textContent = '粘贴之前导出的备份数据，然后点「恢复」';
+    backupTextarea.value = '';
+    btnBackupAction.textContent = '恢复';
+    backupOverlay.classList.add('show');
+  }
+
+  function closeBackup() {
+    backupOverlay.classList.remove('show');
+  }
+
+  function backupAction() {
+    if (backupMode === 'export') copyBackupText();
+    else restoreBackupText();
+  }
+
+  function copyBackupText() {
+    var text = backupTextarea.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast('✅ 已复制备份数据');
+      }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    backupTextarea.focus();
+    backupTextarea.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    showToast(ok ? '✅ 已复制备份数据' : '复制失败，请长按文本手动复制');
+  }
+
+  function restoreBackupText() {
+    var text = backupTextarea.value.trim();
+    if (!text) { showToast('请先粘贴备份数据'); return; }
+    try {
+      var data = JSON.parse(text);
+      if (!Array.isArray(data) || data.length === 0) throw new Error('bad');
+      for (var i = 0; i < data.length; i++) {
+        if (!data[i] || typeof data[i].word !== 'string' || !data[i].word) throw new Error('bad card');
+      }
+      cards = data;
+      saveCards();
+      closeBackup();
+      renderLibrary();
+      showToast('✅ 已恢复 ' + cards.length + ' 张卡片');
+    } catch (e) {
+      showToast('备份数据无效，无法恢复');
+    }
+  }
+
   // ---- Tab ----
   function switchTab(name) {
     tabs.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-tab') === name); });
@@ -543,6 +619,10 @@
     closeConfirm();
     if (cb) cb();
   });
+  btnExportBackup.addEventListener('click', openBackupExport);
+  btnImportBackup.addEventListener('click', openBackupImport);
+  btnBackupCancel.addEventListener('click', closeBackup);
+  btnBackupAction.addEventListener('click', backupAction);
 
   // 预热语音列表（部分浏览器异步加载）
   if ('speechSynthesis' in window) {
