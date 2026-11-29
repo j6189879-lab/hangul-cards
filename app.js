@@ -553,7 +553,28 @@
   // ---- AI 测验 ----
   var QUIZ_API_URL = 'https://api.deepseek.com/chat/completions';
   var QUIZ_MODEL = 'deepseek-chat';
-  var QUIZ_SYSTEM_PROMPT = '你是一位韩语老师。根据用户给出的单词，编写一段韩语短文（不超过3句话）和对应的填空测验题。严格只返回一个 JSON 对象，不要使用 markdown 代码块，不要输出任何额外文字。JSON 结构：{"text":"韩语短文","translation":"中文翻译","questions":[{"question":"填空题（韩文，空位用 ____ 表示）","answer":"答案（韩文）"}]}';
+  var QUIZ_TYPES = ['dialogue', 'error_correction', 'reorder', 'translation'];
+  var QUIZ_TYPE_META = {
+    dialogue: { label: '💬 场景对话' },
+    error_correction: { label: '🔍 病句找茬' },
+    reorder: { label: '🧩 连词成句' },
+    translation: { label: '✍️ 翻译演练' }
+  };
+  var QUIZ_SYSTEM_PROMPT = [
+    '你是一位韩语老师，也是一位「盲盒出题老师」。根据用户给出的韩语单词，生成一道练习题。',
+    '严格只返回一个 JSON 对象，不要使用 markdown 代码块，不要输出任何额外文字。',
+    'JSON 结构（8 个字段）：',
+    '{"type":"dialogue|error_correction|reorder|translation","context":"背景文本","question":"问题描述","options":["A","B","C","D"],"answer":"正确答案","explanation":"中文解析","word_insights":[{"word":"韩语单词","scenario":"真实使用场景","example_kr":"地道韩语例句","example_zh":"例句中文翻译"}]}',
+    '出题铁律：',
+    '1. 选择题必须有强烈逻辑排他性：只有一个正确答案，其余干扰项要「像是对的」但存在明显语用/语法/搭配错误，绝不能模棱两可、选哪个都对。',
+    '2. 翻译题的 options 必须返回空数组 []。',
+    '3. word_insights 必须为本次抽中的每个韩语单词各生成一条：scenario 是真实使用场景（如「在咖啡店点单时」），example_kr 是一句包含该词的高频地道韩语，example_zh 是其翻译。',
+    '4. 所有韩语要地道自然，符合真实使用习惯。'
+  ].join('\n');
+
+  function randomQuizType() {
+    return QUIZ_TYPES[Math.floor(Math.random() * QUIZ_TYPES.length)];
+  }
 
   function escapeHtml(s) {
     return String(s == null ? '' : s)
@@ -561,12 +582,43 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  function buildQuizUserPrompt(words) {
+  function buildQuizUserPrompt(type, words) {
     var list = words.map(function (w) {
       return w.word + (w.meaning_zh ? '（' + w.meaning_zh + '）' : '');
     }).join('、');
-    return '请根据以下单词生成一篇短文和填空题：\n' + list +
-      '\n\n要求：短文不超过3句话，尽量自然用上这些单词；出 2~4 道填空题，每道针对其中一个单词。';
+
+    var inst = '';
+    if (type === 'dialogue') {
+      inst = '题型：场景对话（dialogue）。用这些单词写一段极简韩语对话（2~4 句），把关键句的后半句挖掉（用 ____ 表示），让用户选出最自然、最地道的回答。\n' +
+        '- context：放完整对话背景，问题句用 ____ 表示空位\n' +
+        '- question：如「选出最合适的回答」\n' +
+        '- options：4 个韩语回答（1 个正确 + 3 个地道但语用/语气/敬语不搭的干扰项）\n' +
+        '- answer：正确的那个回答\n' +
+        '- explanation：中文说明为什么这个回答最自然（结合语境、敬语、语气）';
+    } else if (type === 'error_correction') {
+      inst = '题型：病句找茬（error_correction）。用这些单词造 4 个韩语句子，其中 1 句存在搭配或语法错误（病句），其余 3 句正确且地道，让用户找出病句。\n' +
+        '- context：留空字符串 ""\n' +
+        '- question：如「以下哪一句不正确 / 最不自然？」\n' +
+        '- options：4 个韩语句子（1 个病句 + 3 个正确句）\n' +
+        '- answer：那个病句\n' +
+        '- explanation：中文指出病句错在哪、正确说法是什么';
+    } else if (type === 'reorder') {
+      inst = '题型：连词成句（reorder）。用某个单词造一个正确的韩语句子，把它打乱成 4 种不同语序，只有 1 种正确且自然，让用户选出正确顺序。\n' +
+        '- context：放这句的中文意思（可为空字符串）\n' +
+        '- question：如「请选出语序正确的一项」\n' +
+        '- options：4 个不同语序的韩语句子（1 个正确 + 3 个错误语序）\n' +
+        '- answer：正确语序的那句\n' +
+        '- explanation：中文说明韩语语序 / 助词的关键点';
+    } else {
+      inst = '题型：翻译演练（translation）。用某个单词，给出一句包含它的中文句子，让用户翻译成韩语。\n' +
+        '- context：放这句中文\n' +
+        '- question：如「请把这句中文翻译成韩语」\n' +
+        '- options：返回空数组 []\n' +
+        '- answer：标准、地道的韩语翻译\n' +
+        '- explanation：中文说明翻译要点（助词、语序、地道表达）';
+    }
+
+    return '请根据以下单词，出一道【' + type + '】题：\n' + list + '\n\n' + inst;
   }
 
   function sampleQuizWords() {
@@ -588,16 +640,28 @@
     s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
     try {
       var obj = JSON.parse(s);
-      if (obj && typeof obj.text === 'string' && Array.isArray(obj.questions)) {
-        return { ok: true, data: obj };
+      var t = obj && obj.type;
+      if (t !== 'dialogue' && t !== 'error_correction' && t !== 'reorder' && t !== 'translation') {
+        throw new Error('unknown type');
       }
-      throw new Error('bad shape');
+      return {
+        ok: true,
+        data: {
+          type: t,
+          context: typeof obj.context === 'string' ? obj.context : '',
+          question: typeof obj.question === 'string' ? obj.question : '',
+          options: Array.isArray(obj.options) ? obj.options : [],
+          answer: typeof obj.answer === 'string' ? obj.answer : '',
+          explanation: typeof obj.explanation === 'string' ? obj.explanation : '',
+          wordInsights: Array.isArray(obj.word_insights) ? obj.word_insights : []
+        }
+      };
     } catch (e) {
       return { ok: false, raw: s || String(text) };
     }
   }
 
-  function callQuizAPI(apiKey, words, onSuccess, onError) {
+  function callQuizAPI(apiKey, type, words, onSuccess, onError) {
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, 60000);
 
@@ -611,7 +675,7 @@
         model: QUIZ_MODEL,
         messages: [
           { role: 'system', content: QUIZ_SYSTEM_PROMPT },
-          { role: 'user', content: buildQuizUserPrompt(words) }
+          { role: 'user', content: buildQuizUserPrompt(type, words) }
         ],
         temperature: 0.7,
         stream: false,
@@ -685,34 +749,73 @@
     var parsed = parseQuiz(content);
     var html = '';
 
-    if (parsed.ok) {
-      var d = parsed.data;
-      html += '<div class="quiz-card">' +
-        '<div class="quiz-label">韩语短文</div>' +
-        '<div class="quiz-text">' + escapeHtml(d.text || '') + '</div>' +
-        (d.translation ? '<div class="quiz-trans">' + escapeHtml(d.translation) + '</div>' : '') +
-      '</div>';
-
-      var qs = d.questions || [];
-      html += '<div class="quiz-card">' +
-        '<div class="quiz-label">小测验（' + qs.length + ' 题）</div>';
-      qs.forEach(function (q, i) {
-        html += '<div class="quiz-q">' +
-          '<div class="quiz-q-head"><span class="quiz-q-num">' + (i + 1) + '</span>' +
-          '<span class="quiz-q-text">' + escapeHtml(q.question || '') + '</span></div>' +
-          '<button class="quiz-q-answer" data-action="toggle-answer" data-answer="' + escapeHtml(q.answer || '') + '">查看答案</button>' +
-        '</div>';
-      });
-      html += '</div>';
-    } else {
+    if (!parsed.ok) {
       html += '<div class="quiz-card">' +
         '<div class="quiz-label">AI 返回内容（未解析为结构化题目，已原样展示）</div>' +
         '<div class="quiz-raw-text">' + escapeHtml(parsed.raw) + '</div>' +
       '</div>';
+    } else {
+      var d = parsed.data;
+      var meta = QUIZ_TYPE_META[d.type] || QUIZ_TYPE_META.dialogue;
+      html += '<div class="quiz-type-label">' + meta.label + '</div>';
+      if (d.type === 'translation') html += renderTranslation(d);
+      else html += renderChoice(d);
+      html += renderWordInsights(d.wordInsights);
     }
 
     html += '<button data-action="regen" class="h-12 w-full rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]">重新生成一组</button>';
     quizBody.innerHTML = html;
+  }
+
+  function renderChoice(d) {
+    var html = '';
+    if (d.context) {
+      html += '<div class="quiz-card"><div class="quiz-label">背景</div><div class="quiz-context">' + escapeHtml(d.context) + '</div></div>';
+    }
+    html += '<div class="quiz-card">';
+    html += '<div class="quiz-question">' + escapeHtml(d.question || '请选择正确答案') + '</div>';
+    html += '<div class="quiz-options" data-answer="' + escapeHtml(d.answer || '') + '">';
+    (d.options || []).forEach(function (opt, i) {
+      html += '<button class="quiz-option" data-action="answer" data-option="' + escapeHtml(opt) + '">' +
+        '<span class="quiz-option-letter">' + String.fromCharCode(65 + i) + '</span>' +
+        '<span class="quiz-option-text">' + escapeHtml(opt) + '</span></button>';
+    });
+    html += '</div>';
+    if (d.explanation) {
+      html += '<div class="quiz-explain is-hidden"><div class="quiz-label">解析</div><div class="quiz-explain-text">' + escapeHtml(d.explanation) + '</div></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderTranslation(d) {
+    return '<div class="quiz-card">' +
+      '<div class="quiz-label">把下面这句话翻译成韩语</div>' +
+      '<div class="quiz-translate-src">' + escapeHtml(d.context || '') + '</div>' +
+      '<div class="quiz-translate-hint">先自己脑内翻译一下，再看答案哦</div>' +
+      '<button class="quiz-reveal-btn" data-action="reveal-translation">查看韩语标准翻译</button>' +
+      '<div class="quiz-translate-answer is-hidden">' +
+        '<div class="quiz-label">标准韩语</div>' +
+        '<div class="quiz-answer-kr">' + escapeHtml(d.answer || '') + '</div>' +
+        (d.explanation ? '<div class="quiz-label" style="margin-top:12px">解析</div><div class="quiz-explain-text">' + escapeHtml(d.explanation) + '</div>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderWordInsights(insights) {
+    if (!insights || !insights.length) return '';
+    var html = '<div class="quiz-card"><div class="quiz-label">✨ 单词应用场景</div>';
+    insights.forEach(function (ins) {
+      if (!ins || typeof ins !== 'object') return;
+      html += '<div class="quiz-word-item">' +
+        '<div class="quiz-word-kr">' + escapeHtml(ins.word || '') + '</div>' +
+        (ins.scenario ? '<div class="quiz-word-scenario">' + escapeHtml(ins.scenario) + '</div>' : '') +
+        (ins.example_kr ? '<div class="quiz-word-example">' + escapeHtml(ins.example_kr) + '</div>' : '') +
+        (ins.example_zh ? '<div class="quiz-word-example-zh">' + escapeHtml(ins.example_zh) + '</div>' : '') +
+      '</div>';
+    });
+    html += '</div>';
+    return html;
   }
 
   function generateQuiz() {
@@ -723,22 +826,36 @@
       return;
     }
     var words = sampleQuizWords();
+    var type = randomQuizType();
     renderQuizLoading();
-    callQuizAPI(key, words, function (content) {
+    callQuizAPI(key, type, words, function (content) {
       renderQuizResult(content);
     }, function (errMsg) {
       renderQuizError(errMsg);
     });
   }
 
-  function toggleAnswer(el) {
-    if (el.classList.contains('revealed')) {
-      el.classList.remove('revealed');
-      el.textContent = '查看答案';
-    } else {
-      el.classList.add('revealed');
-      el.textContent = el.getAttribute('data-answer') || '（无答案）';
-    }
+  function handleAnswer(el) {
+    var container = el.closest('.quiz-options');
+    if (!container || container.classList.contains('answered')) return;
+    container.classList.add('answered');
+    var correct = container.getAttribute('data-answer');
+    var chosen = el.getAttribute('data-option');
+
+    Array.prototype.forEach.call(container.querySelectorAll('.quiz-option'), function (btn) {
+      btn.classList.add('locked');
+      if (btn.getAttribute('data-option') === correct) btn.classList.add('correct');
+    });
+    if (chosen !== correct) el.classList.add('wrong');
+
+    var explain = container.parentNode.querySelector('.quiz-explain');
+    if (explain) explain.classList.remove('is-hidden');
+  }
+
+  function handleRevealTranslation(el) {
+    var card = el.closest('.quiz-card');
+    var box = card ? card.querySelector('.quiz-translate-answer') : null;
+    if (box) { box.classList.remove('is-hidden'); el.classList.add('is-hidden'); }
   }
 
   // ---- Tab ----
@@ -863,7 +980,8 @@
     var action = el.getAttribute('data-action');
     if (action === 'go-settings') { closeQuiz(); switchTab('settings'); }
     else if (action === 'generate' || action === 'regen') { generateQuiz(); }
-    else if (action === 'toggle-answer') { toggleAnswer(el); }
+    else if (action === 'answer') { handleAnswer(el); }
+    else if (action === 'reveal-translation') { handleRevealTranslation(el); }
   });
 
   // 预热语音列表（部分浏览器异步加载）
