@@ -196,13 +196,19 @@ body {
 /* 文本域允许选择 */
 #importTextarea,
 #backupTextarea,
-#apiKeyInput {
+#apiKeyInput,
+#editWord,
+#editEn,
+#editZh {
   user-select: text;
   -webkit-user-select: text;
 }
 #importTextarea:focus,
 #backupTextarea:focus,
-#apiKeyInput:focus {
+#apiKeyInput:focus,
+#editWord:focus,
+#editEn:focus,
+#editZh:focus {
   outline: none;
   box-shadow: 0 2px 12px rgb(0, 0, 0, 0.03), 0 0 0 2px rgba(163, 177, 198, 0.35);
 }

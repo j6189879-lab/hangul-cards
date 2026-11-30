@@ -4,23 +4,31 @@
   var STORAGE_KEY = 'hangulCards';
 
   var SEED = [
-    { id: 1, word: 'ㅏ', meaning_en: 'a', meaning_zh: '啊', status: 0, type: 'letter' },
-    { id: 2, word: 'ㅓ', meaning_en: 'eo', meaning_zh: '哦', status: 0, type: 'letter' },
-    { id: 3, word: 'ㅗ', meaning_en: 'o', meaning_zh: '哦', status: 0, type: 'letter' },
-    { id: 4, word: 'ㅜ', meaning_en: 'u', meaning_zh: '乌', status: 0, type: 'letter' },
-    { id: 5, word: 'ㅡ', meaning_en: 'eu', meaning_zh: '呃', status: 0, type: 'letter' },
-    { id: 6, word: 'ㅣ', meaning_en: 'i', meaning_zh: '衣', status: 0, type: 'letter' },
-    { id: 7, word: 'ㄱ', meaning_en: 'g/k', meaning_zh: '哥', status: 0, type: 'letter' },
-    { id: 8, word: 'ㄴ', meaning_en: 'n', meaning_zh: '呢', status: 0, type: 'letter' },
-    { id: 9, word: 'ㅁ', meaning_en: 'm', meaning_zh: '么', status: 0, type: 'letter' },
-    { id: 10, word: 'ㅅ', meaning_en: 's', meaning_zh: '思', status: 0, type: 'letter' },
-    { id: 11, word: '사과', meaning_en: 'apple', meaning_zh: '苹果', status: 0, type: 'word' },
-    { id: 12, word: '커피', meaning_en: 'coffee', meaning_zh: '咖啡', status: 0, type: 'word' },
-    { id: 13, word: '물', meaning_en: 'water', meaning_zh: '水', status: 0, type: 'word' },
-    { id: 14, word: '사람', meaning_en: 'person', meaning_zh: '人', status: 0, type: 'word' },
-    { id: 15, word: '책', meaning_en: 'book', meaning_zh: '书', status: 0, type: 'word' },
-    { id: 16, word: '안녕하세요', meaning_en: 'hello', meaning_zh: '你好', status: 0, type: 'word' }
+    { id: 1, word: '월요일', meaning_en: 'Monday', meaning_zh: '星期一', status: 0, type: 'word' },
+    { id: 2, word: '화요일', meaning_en: 'Tuesday', meaning_zh: '星期二', status: 0, type: 'word' },
+    { id: 3, word: '수요일', meaning_en: 'Wednesday', meaning_zh: '星期三', status: 0, type: 'word' },
+    { id: 4, word: '목요일', meaning_en: 'Thursday', meaning_zh: '星期四', status: 0, type: 'word' },
+    { id: 5, word: '금요일', meaning_en: 'Friday', meaning_zh: '星期五', status: 0, type: 'word' },
+    { id: 6, word: '토요일', meaning_en: 'Saturday', meaning_zh: '星期六', status: 0, type: 'word' },
+    { id: 7, word: '일요일', meaning_en: 'Sunday', meaning_zh: '星期日', status: 0, type: 'word' },
+    { id: 8, word: '선생님', meaning_en: 'teacher', meaning_zh: '老师', status: 0, type: 'word' },
+    { id: 9, word: '의사', meaning_en: 'doctor', meaning_zh: '医生', status: 0, type: 'word' },
+    { id: 10, word: '간호사', meaning_en: 'nurse', meaning_zh: '护士', status: 0, type: 'word' },
+    { id: 11, word: '경찰관', meaning_en: 'police officer', meaning_zh: '警察', status: 0, type: 'word' },
+    { id: 12, word: '요리사', meaning_en: 'cook', meaning_zh: '厨师', status: 0, type: 'word' },
+    { id: 13, word: '회사원', meaning_en: 'office worker', meaning_zh: '上班族', status: 0, type: 'word' },
+    { id: 14, word: '학생', meaning_en: 'student', meaning_zh: '学生', status: 0, type: 'word' },
+    { id: 15, word: '밥', meaning_en: 'rice / meal', meaning_zh: '米饭', status: 0, type: 'word' },
+    { id: 16, word: '빵', meaning_en: 'bread', meaning_zh: '面包', status: 0, type: 'word' },
+    { id: 17, word: '우유', meaning_en: 'milk', meaning_zh: '牛奶', status: 0, type: 'word' },
+    { id: 18, word: '김치', meaning_en: 'kimchi', meaning_zh: '泡菜', status: 0, type: 'word' },
+    { id: 19, word: '고기', meaning_en: 'meat', meaning_zh: '肉', status: 0, type: 'word' },
+    { id: 20, word: '물', meaning_en: 'water', meaning_zh: '水', status: 0, type: 'word' },
+    { id: 21, word: '커피', meaning_en: 'coffee', meaning_zh: '咖啡', status: 0, type: 'word' }
   ];
+
+  // 旧版内置的「四十音」字母，迁移时从本地数据中移除
+  var OLD_LETTER_WORDS = ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅡ', 'ㅣ', 'ㄱ', 'ㄴ', 'ㅁ', 'ㅅ'];
 
   var cards = [];
   var session = [];
@@ -82,6 +90,12 @@
   var quizView = document.getElementById('quizView');
   var btnQuizBack = document.getElementById('btnQuizBack');
   var quizBody = document.getElementById('quizBody');
+  var editOverlay = document.getElementById('editOverlay');
+  var editWord = document.getElementById('editWord');
+  var editEn = document.getElementById('editEn');
+  var editZh = document.getElementById('editZh');
+  var btnEditCancel = document.getElementById('btnEditCancel');
+  var btnEditSave = document.getElementById('btnEditSave');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
 
   // ---- 存储 ----
@@ -96,11 +110,17 @@
       if (raw) {
         cards = JSON.parse(raw);
         if (!Array.isArray(cards)) throw new Error('bad data');
+        // 迁移：移除旧版内置的「四十音」字母卡
+        var removedOld = false;
+        cards = cards.filter(function (c) {
+          if (OLD_LETTER_WORDS.indexOf(c.word) !== -1) { removedOld = true; return false; }
+          return true;
+        });
         var existing = {};
         var nextId = 0;
         cards.forEach(function (c) { existing[c.word] = true; if (c.id > nextId) nextId = c.id; });
         nextId += 1;
-        var changed = false;
+        var changed = removedOld;
         SEED.forEach(function (s) {
           if (!existing[s.word]) {
             cards.push({ id: nextId++, word: s.word, meaning_en: s.meaning_en, meaning_zh: s.meaning_zh, status: s.status, type: s.type });
@@ -398,8 +418,15 @@
     btnDelete.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>';
     btnDelete.addEventListener('click', function () { deleteCard(card.id); });
 
+    var btnEdit = document.createElement('button');
+    btnEdit.className = 'shrink-0 flex h-9 w-9 items-center justify-center rounded-full text-[#C9B9B9] transition-colors active:bg-[#F1F0EE] active:text-[#8E8E8E]';
+    btnEdit.setAttribute('aria-label', '编辑');
+    btnEdit.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>';
+    btnEdit.addEventListener('click', function () { editCard(card.id); });
+
     row.appendChild(info);
     row.appendChild(badge);
+    row.appendChild(btnEdit);
     row.appendChild(btnDelete);
     return row;
   }
@@ -429,6 +456,37 @@
     if (status === 1) return 'bg-[#E8F0EA] text-[#4A6B53]';
     if (status === 2) return 'bg-[#F7EBEB] text-[#8B5A5A]';
     return 'bg-[#F1F0EE] text-[#8E8E8E]';
+  }
+
+  var editingId = null;
+
+  function editCard(id) {
+    var card = findCard(id);
+    if (!card) return;
+    editingId = id;
+    editWord.value = card.word;
+    editEn.value = card.meaning_en || '';
+    editZh.value = card.meaning_zh || '';
+    editOverlay.classList.add('show');
+  }
+
+  function closeEdit() {
+    editOverlay.classList.remove('show');
+    editingId = null;
+  }
+
+  function saveEdit() {
+    var card = findCard(editingId);
+    if (!card) { closeEdit(); return; }
+    var w = editWord.value.trim();
+    if (!w) { showToast('韩文不能为空'); return; }
+    card.word = w;
+    card.meaning_en = editEn.value.trim();
+    card.meaning_zh = editZh.value.trim();
+    saveCards();
+    closeEdit();
+    renderLibrary();
+    showToast('已保存');
   }
 
   function deleteCard(id) {
@@ -972,6 +1030,8 @@
   btnMenuClose.addEventListener('click', closeMenu);
   btnBackupCancel.addEventListener('click', closeBackup);
   btnBackupAction.addEventListener('click', backupAction);
+  btnEditCancel.addEventListener('click', closeEdit);
+  btnEditSave.addEventListener('click', saveEdit);
   btnSaveKey.addEventListener('click', saveApiKey);
   btnOpenQuiz.addEventListener('click', openQuiz);
   btnQuizBack.addEventListener('click', closeQuiz);

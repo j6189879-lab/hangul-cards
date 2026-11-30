@@ -206,6 +206,22 @@
     <div class="quiz-body" id="quizBody"></div>
   </div>
 
+  <!-- 编辑单词遮罩 -->
+  <div class="overlay" id="editOverlay">
+    <div class="w-full max-w-[360px] rounded-[32px] bg-white p-7 shadow-[0_20px_60px_rgb(0,0,0,0.12)]">
+      <div class="text-lg font-semibold text-[#2C2C2C] text-center">编辑单词</div>
+      <div class="mt-5 flex flex-col gap-3">
+        <input id="editWord" placeholder="韩文" autocomplete="off" spellcheck="false" class="h-12 w-full rounded-[16px] border-0 bg-[#F5F3EF] px-4 text-[16px] text-[#2C2C2C]">
+        <input id="editEn" placeholder="英文释义" autocomplete="off" spellcheck="false" class="h-12 w-full rounded-[16px] border-0 bg-[#F5F3EF] px-4 text-[16px] text-[#2C2C2C]">
+        <input id="editZh" placeholder="中文释义" autocomplete="off" spellcheck="false" class="h-12 w-full rounded-[16px] border-0 bg-[#F5F3EF] px-4 text-[16px] text-[#2C2C2C]">
+      </div>
+      <div class="mt-6 flex gap-3">
+        <button class="h-12 flex-1 rounded-full bg-[#F1F0EE] text-[15px] font-medium text-[#8E8E8E] transition-transform active:scale-[0.98]" id="btnEditCancel">取消</button>
+        <button class="h-12 flex-1 rounded-full bg-[#A3B1C6] text-[15px] font-medium text-white transition-transform active:scale-[0.98]" id="btnEditSave">保存</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script src="app.js"></script>
