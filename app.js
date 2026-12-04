@@ -4,31 +4,65 @@
   var STORAGE_KEY = 'hangulCards';
 
   var SEED = [
-    { id: 1, word: '월요일', meaning_en: 'Monday', meaning_zh: '星期一', status: 0, type: 'word' },
-    { id: 2, word: '화요일', meaning_en: 'Tuesday', meaning_zh: '星期二', status: 0, type: 'word' },
-    { id: 3, word: '수요일', meaning_en: 'Wednesday', meaning_zh: '星期三', status: 0, type: 'word' },
-    { id: 4, word: '목요일', meaning_en: 'Thursday', meaning_zh: '星期四', status: 0, type: 'word' },
-    { id: 5, word: '금요일', meaning_en: 'Friday', meaning_zh: '星期五', status: 0, type: 'word' },
-    { id: 6, word: '토요일', meaning_en: 'Saturday', meaning_zh: '星期六', status: 0, type: 'word' },
-    { id: 7, word: '일요일', meaning_en: 'Sunday', meaning_zh: '星期日', status: 0, type: 'word' },
-    { id: 8, word: '선생님', meaning_en: 'teacher', meaning_zh: '老师', status: 0, type: 'word' },
-    { id: 9, word: '의사', meaning_en: 'doctor', meaning_zh: '医生', status: 0, type: 'word' },
-    { id: 10, word: '간호사', meaning_en: 'nurse', meaning_zh: '护士', status: 0, type: 'word' },
-    { id: 11, word: '경찰관', meaning_en: 'police officer', meaning_zh: '警察', status: 0, type: 'word' },
-    { id: 12, word: '요리사', meaning_en: 'cook', meaning_zh: '厨师', status: 0, type: 'word' },
-    { id: 13, word: '회사원', meaning_en: 'office worker', meaning_zh: '上班族', status: 0, type: 'word' },
-    { id: 14, word: '학생', meaning_en: 'student', meaning_zh: '学生', status: 0, type: 'word' },
-    { id: 15, word: '밥', meaning_en: 'rice / meal', meaning_zh: '米饭', status: 0, type: 'word' },
-    { id: 16, word: '빵', meaning_en: 'bread', meaning_zh: '面包', status: 0, type: 'word' },
-    { id: 17, word: '우유', meaning_en: 'milk', meaning_zh: '牛奶', status: 0, type: 'word' },
-    { id: 18, word: '김치', meaning_en: 'kimchi', meaning_zh: '泡菜', status: 0, type: 'word' },
-    { id: 19, word: '고기', meaning_en: 'meat', meaning_zh: '肉', status: 0, type: 'word' },
-    { id: 20, word: '물', meaning_en: 'water', meaning_zh: '水', status: 0, type: 'word' },
-    { id: 21, word: '커피', meaning_en: 'coffee', meaning_zh: '咖啡', status: 0, type: 'word' }
+    { id: 1, word: '월요일', meaning_en: 'Monday', meaning_zh: '星期一', status: 0, type: 'word', category: 'time' },
+    { id: 2, word: '화요일', meaning_en: 'Tuesday', meaning_zh: '星期二', status: 0, type: 'word', category: 'time' },
+    { id: 3, word: '수요일', meaning_en: 'Wednesday', meaning_zh: '星期三', status: 0, type: 'word', category: 'time' },
+    { id: 4, word: '목요일', meaning_en: 'Thursday', meaning_zh: '星期四', status: 0, type: 'word', category: 'time' },
+    { id: 5, word: '금요일', meaning_en: 'Friday', meaning_zh: '星期五', status: 0, type: 'word', category: 'time' },
+    { id: 6, word: '토요일', meaning_en: 'Saturday', meaning_zh: '星期六', status: 0, type: 'word', category: 'time' },
+    { id: 7, word: '일요일', meaning_en: 'Sunday', meaning_zh: '星期日', status: 0, type: 'word', category: 'time' },
+    { id: 8, word: '선생님', meaning_en: 'teacher', meaning_zh: '老师', status: 0, type: 'word', category: 'occupation' },
+    { id: 9, word: '의사', meaning_en: 'doctor', meaning_zh: '医生', status: 0, type: 'word', category: 'occupation' },
+    { id: 10, word: '간호사', meaning_en: 'nurse', meaning_zh: '护士', status: 0, type: 'word', category: 'occupation' },
+    { id: 11, word: '경찰관', meaning_en: 'police officer', meaning_zh: '警察', status: 0, type: 'word', category: 'occupation' },
+    { id: 12, word: '요리사', meaning_en: 'cook', meaning_zh: '厨师', status: 0, type: 'word', category: 'occupation' },
+    { id: 13, word: '회사원', meaning_en: 'office worker', meaning_zh: '上班族', status: 0, type: 'word', category: 'occupation' },
+    { id: 14, word: '학생', meaning_en: 'student', meaning_zh: '学生', status: 0, type: 'word', category: 'person' },
+    { id: 15, word: '밥', meaning_en: 'rice / meal', meaning_zh: '米饭', status: 0, type: 'word', category: 'food' },
+    { id: 16, word: '빵', meaning_en: 'bread', meaning_zh: '面包', status: 0, type: 'word', category: 'food' },
+    { id: 17, word: '우유', meaning_en: 'milk', meaning_zh: '牛奶', status: 0, type: 'word', category: 'drink' },
+    { id: 18, word: '김치', meaning_en: 'kimchi', meaning_zh: '泡菜', status: 0, type: 'word', category: 'food' },
+    { id: 19, word: '고기', meaning_en: 'meat', meaning_zh: '肉', status: 0, type: 'word', category: 'food' },
+    { id: 20, word: '물', meaning_en: 'water', meaning_zh: '水', status: 0, type: 'word', category: 'drink' },
+    { id: 21, word: '커피', meaning_en: 'coffee', meaning_zh: '咖啡', status: 0, type: 'word', category: 'drink' }
   ];
 
   // 旧版内置的「四十音」字母，迁移时从本地数据中移除
   var OLD_LETTER_WORDS = ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅡ', 'ㅣ', 'ㄱ', 'ㄴ', 'ㅁ', 'ㅅ'];
+
+  // 语义分类
+  var CATEGORIES = {
+    time: '📅 时间',
+    month: '🗓️ 月份',
+    occupation: '👥 职业',
+    food: '🍚 食物',
+    drink: '🥤 饮品',
+    person: '🧍 人称',
+    number: '🔢 数字',
+    color: '🎨 颜色',
+    life: '🏠 生活',
+    verb: '🎬 动词',
+    adjective: '✨ 形容词',
+    uncategorized: '📦 未分类'
+  };
+  var CATEGORY_ORDER = ['time', 'month', 'occupation', 'food', 'drink', 'person', 'number', 'color', 'life', 'verb', 'adjective', 'uncategorized'];
+
+  function classifyCard(word, en, zh) {
+    var z = String(zh || '');
+    var e = String(en || '').toLowerCase();
+    if (/月/.test(z)) return 'month';
+    if (/星期|周|今天|明天|昨天|时间|小时|分钟|年|日/.test(z) || /day|week|time|year/.test(e)) return 'time';
+    if (/老师|医生|护士|警察|厨师|职员|司机|工人|老板/.test(z) || /teacher|doctor|nurse|police|cook|worker/.test(e)) return 'occupation';
+    if (/饭|米|面|肉|菜|水果|苹果|蛋|泡菜/.test(z) || /rice|bread|meat|food|fruit|apple|egg|kimchi/.test(e)) return 'food';
+    if (/水|牛奶|咖啡|茶|酒|饮料|果汁/.test(z) || /water|milk|coffee|tea|drink|juice/.test(e)) return 'drink';
+    if (/学生|朋友|家人|父母|孩子|人/.test(z) || /student|friend|person|family|people/.test(e)) return 'person';
+    if (/[一二三四五六七八九十百千零]/.test(z)) return 'number';
+    if (/红|蓝|黑|白|绿|黄|紫|粉|颜色/.test(z) || /red|blue|black|white|green|yellow|color/.test(e)) return 'color';
+    if (/吃|喝|去|来|做|看|听|说|买|走|学|喜欢|爱/.test(z) || /eat|drink|go|come|do|see|listen|speak|buy|walk|like/.test(e)) return 'verb';
+    if (/大|小|好|坏|新|旧|快|慢|多|少|美/.test(z) || /big|small|good|bad|new|old|fast|slow/.test(e)) return 'adjective';
+    if (/家|房子|书|桌子|椅子|门|窗|衣服|鞋/.test(z) || /house|book|table|chair|door|window|clothes/.test(e)) return 'life';
+    return 'uncategorized';
+  }
 
   var cards = [];
   var session = [];
@@ -94,6 +128,7 @@
   var editWord = document.getElementById('editWord');
   var editEn = document.getElementById('editEn');
   var editZh = document.getElementById('editZh');
+  var editCategory = document.getElementById('editCategory');
   var btnEditCancel = document.getElementById('btnEditCancel');
   var btnEditSave = document.getElementById('btnEditSave');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
@@ -110,20 +145,23 @@
       if (raw) {
         cards = JSON.parse(raw);
         if (!Array.isArray(cards)) throw new Error('bad data');
-        // 迁移：移除旧版内置的「四十音」字母卡
-        var removedOld = false;
+        // 迁移：移除旧版内置的「四十音」字母卡，并给旧卡补齐语义分类
+        var dirty = false;
         cards = cards.filter(function (c) {
-          if (OLD_LETTER_WORDS.indexOf(c.word) !== -1) { removedOld = true; return false; }
+          if (OLD_LETTER_WORDS.indexOf(c.word) !== -1) { dirty = true; return false; }
           return true;
+        });
+        cards.forEach(function (c) {
+          if (!c.category) { c.category = classifyCard(c.word, c.meaning_en, c.meaning_zh); dirty = true; }
         });
         var existing = {};
         var nextId = 0;
         cards.forEach(function (c) { existing[c.word] = true; if (c.id > nextId) nextId = c.id; });
         nextId += 1;
-        var changed = removedOld;
+        var changed = dirty;
         SEED.forEach(function (s) {
           if (!existing[s.word]) {
-            cards.push({ id: nextId++, word: s.word, meaning_en: s.meaning_en, meaning_zh: s.meaning_zh, status: s.status, type: s.type });
+            cards.push({ id: nextId++, word: s.word, meaning_en: s.meaning_en, meaning_zh: s.meaning_zh, status: s.status, type: s.type, category: s.category });
             existing[s.word] = true;
             changed = true;
           }
@@ -343,7 +381,7 @@
     var added = 0, skipped = 0;
     parsed.forEach(function (p) {
       if (existing[p.word]) { skipped++; return; }
-      cards.push({ id: nextId++, word: p.word, meaning_en: p.meaning_en, meaning_zh: p.meaning_zh, status: 0, type: 'word' });
+      cards.push({ id: nextId++, word: p.word, meaning_en: p.meaning_en, meaning_zh: p.meaning_zh, status: 0, type: 'word', category: classifyCard(p.word, p.meaning_en, p.meaning_zh) });
       existing[p.word] = true;
       added++;
     });
@@ -383,9 +421,33 @@
       return;
     }
 
-    cards.forEach(function (c) {
-      libraryList.appendChild(buildLibraryRow(c));
+    var groups = [];
+    CATEGORY_ORDER.forEach(function (key) {
+      var list = cards.filter(function (c) { return (c.category || 'uncategorized') === key; });
+      if (list.length) groups.push({ key: key, cards: list });
     });
+    groups.forEach(function (g) {
+      libraryList.appendChild(buildGroupHeader(g.key, g.cards.length));
+      var body = document.createElement('div');
+      body.className = 'lib-group-body';
+      g.cards.forEach(function (c) { body.appendChild(buildLibraryRow(c)); });
+      libraryList.appendChild(body);
+    });
+  }
+
+  function buildGroupHeader(key, count) {
+    var btn = document.createElement('button');
+    btn.className = 'lib-group-head';
+    btn.innerHTML =
+      '<span class="lib-group-title">' + (CATEGORIES[key] || '未分类') + '</span>' +
+      '<span class="lib-group-count">' + count + '</span>' +
+      '<span class="lib-group-chevron">▾</span>';
+    btn.addEventListener('click', function () {
+      var body = btn.nextElementSibling;
+      if (body) body.classList.toggle('collapsed');
+      btn.classList.toggle('collapsed');
+    });
+    return btn;
   }
 
   function buildLibraryRow(card) {
@@ -467,6 +529,7 @@
     editWord.value = card.word;
     editEn.value = card.meaning_en || '';
     editZh.value = card.meaning_zh || '';
+    editCategory.value = card.category || 'uncategorized';
     editOverlay.classList.add('show');
   }
 
@@ -483,10 +546,21 @@
     card.word = w;
     card.meaning_en = editEn.value.trim();
     card.meaning_zh = editZh.value.trim();
+    card.category = editCategory.value;
     saveCards();
     closeEdit();
     renderLibrary();
     showToast('已保存');
+  }
+
+  function populateCategorySelect() {
+    editCategory.innerHTML = '';
+    CATEGORY_ORDER.forEach(function (key) {
+      var opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = CATEGORIES[key];
+      editCategory.appendChild(opt);
+    });
   }
 
   function deleteCard(id) {
@@ -1056,6 +1130,7 @@
   // ---- 初始化 ----
   loadCards();
   apiKeyInput.value = getApiKey();
+  populateCategorySelect();
   switchTab('learn');
 
   // 注册 Service Worker，让「添加到主屏幕」的 App 自动更新

@@ -495,3 +495,41 @@ body {
   line-height: 1.6;
   color: #8E8E8E;
 }
+
+/* 词库分组 */
+.lib-group-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.lib-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8E8E8E;
+}
+.lib-group-count {
+  font-size: 11px;
+  color: #B8B8B8;
+  background: #F1F0EE;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.lib-group-chevron {
+  margin-left: auto;
+  font-size: 12px;
+  color: #C9C4BD;
+  transition: transform .2s;
+}
+.lib-group-head.collapsed .lib-group-chevron { transform: rotate(-90deg); }
+.lib-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+.lib-group-body.collapsed { display: none; }
