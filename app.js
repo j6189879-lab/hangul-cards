@@ -4,64 +4,94 @@
   var STORAGE_KEY = 'hangulCards';
 
   var SEED = [
-    { id: 1, word: '월요일', meaning_en: 'Monday', meaning_zh: '星期一', status: 0, type: 'word', category: 'time' },
-    { id: 2, word: '화요일', meaning_en: 'Tuesday', meaning_zh: '星期二', status: 0, type: 'word', category: 'time' },
-    { id: 3, word: '수요일', meaning_en: 'Wednesday', meaning_zh: '星期三', status: 0, type: 'word', category: 'time' },
-    { id: 4, word: '목요일', meaning_en: 'Thursday', meaning_zh: '星期四', status: 0, type: 'word', category: 'time' },
-    { id: 5, word: '금요일', meaning_en: 'Friday', meaning_zh: '星期五', status: 0, type: 'word', category: 'time' },
-    { id: 6, word: '토요일', meaning_en: 'Saturday', meaning_zh: '星期六', status: 0, type: 'word', category: 'time' },
-    { id: 7, word: '일요일', meaning_en: 'Sunday', meaning_zh: '星期日', status: 0, type: 'word', category: 'time' },
-    { id: 8, word: '선생님', meaning_en: 'teacher', meaning_zh: '老师', status: 0, type: 'word', category: 'occupation' },
-    { id: 9, word: '의사', meaning_en: 'doctor', meaning_zh: '医生', status: 0, type: 'word', category: 'occupation' },
-    { id: 10, word: '간호사', meaning_en: 'nurse', meaning_zh: '护士', status: 0, type: 'word', category: 'occupation' },
-    { id: 11, word: '경찰관', meaning_en: 'police officer', meaning_zh: '警察', status: 0, type: 'word', category: 'occupation' },
-    { id: 12, word: '요리사', meaning_en: 'cook', meaning_zh: '厨师', status: 0, type: 'word', category: 'occupation' },
-    { id: 13, word: '회사원', meaning_en: 'office worker', meaning_zh: '上班族', status: 0, type: 'word', category: 'occupation' },
-    { id: 14, word: '학생', meaning_en: 'student', meaning_zh: '学生', status: 0, type: 'word', category: 'person' },
-    { id: 15, word: '밥', meaning_en: 'rice / meal', meaning_zh: '米饭', status: 0, type: 'word', category: 'food' },
-    { id: 16, word: '빵', meaning_en: 'bread', meaning_zh: '面包', status: 0, type: 'word', category: 'food' },
-    { id: 17, word: '우유', meaning_en: 'milk', meaning_zh: '牛奶', status: 0, type: 'word', category: 'drink' },
-    { id: 18, word: '김치', meaning_en: 'kimchi', meaning_zh: '泡菜', status: 0, type: 'word', category: 'food' },
-    { id: 19, word: '고기', meaning_en: 'meat', meaning_zh: '肉', status: 0, type: 'word', category: 'food' },
-    { id: 20, word: '물', meaning_en: 'water', meaning_zh: '水', status: 0, type: 'word', category: 'drink' },
-    { id: 21, word: '커피', meaning_en: 'coffee', meaning_zh: '咖啡', status: 0, type: 'word', category: 'drink' }
+    { id: 1, word: '월요일', meaning_en: 'Monday', meaning_zh: '星期一', status: 0, type: 'word', category: 'nature', subcategory: 'time' },
+    { id: 2, word: '화요일', meaning_en: 'Tuesday', meaning_zh: '星期二', status: 0, type: 'word', category: 'nature', subcategory: 'time' },
+    { id: 3, word: '수요일', meaning_en: 'Wednesday', meaning_zh: '星期三', status: 0, type: 'word', category: 'nature', subcategory: 'time' },
+    { id: 4, word: '목요일', meaning_en: 'Thursday', meaning_zh: '星期四', status: 0, type: 'word', category: 'nature', subcategory: 'time' },
+    { id: 5, word: '금요일', meaning_en: 'Friday', meaning_zh: '星期五', status: 0, type: 'word', category: 'nature', subcategory: 'time' },
+    { id: 6, word: '토요일', meaning_en: 'Saturday', meaning_zh: '星期六', status: 0, type: 'word', category: 'nature', subcategory: 'time' },
+    { id: 7, word: '일요일', meaning_en: 'Sunday', meaning_zh: '星期日', status: 0, type: 'word', category: 'nature', subcategory: 'time' },
+    { id: 8, word: '선생님', meaning_en: 'teacher', meaning_zh: '老师', status: 0, type: 'word', category: 'health', subcategory: 'occupation' },
+    { id: 9, word: '의사', meaning_en: 'doctor', meaning_zh: '医生', status: 0, type: 'word', category: 'health', subcategory: 'occupation' },
+    { id: 10, word: '간호사', meaning_en: 'nurse', meaning_zh: '护士', status: 0, type: 'word', category: 'health', subcategory: 'occupation' },
+    { id: 11, word: '경찰관', meaning_en: 'police officer', meaning_zh: '警察', status: 0, type: 'word', category: 'health', subcategory: 'occupation' },
+    { id: 12, word: '요리사', meaning_en: 'cook', meaning_zh: '厨师', status: 0, type: 'word', category: 'health', subcategory: 'occupation' },
+    { id: 13, word: '회사원', meaning_en: 'office worker', meaning_zh: '上班族', status: 0, type: 'word', category: 'society', subcategory: 'work' },
+    { id: 14, word: '학생', meaning_en: 'student', meaning_zh: '学生', status: 0, type: 'word', category: 'society', subcategory: 'school' },
+    { id: 15, word: '밥', meaning_en: 'rice / meal', meaning_zh: '米饭', status: 0, type: 'word', category: 'life', subcategory: 'diet' },
+    { id: 16, word: '빵', meaning_en: 'bread', meaning_zh: '面包', status: 0, type: 'word', category: 'life', subcategory: 'diet' },
+    { id: 17, word: '우유', meaning_en: 'milk', meaning_zh: '牛奶', status: 0, type: 'word', category: 'life', subcategory: 'diet' },
+    { id: 18, word: '김치', meaning_en: 'kimchi', meaning_zh: '泡菜', status: 0, type: 'word', category: 'life', subcategory: 'diet' },
+    { id: 19, word: '고기', meaning_en: 'meat', meaning_zh: '肉', status: 0, type: 'word', category: 'life', subcategory: 'diet' },
+    { id: 20, word: '물', meaning_en: 'water', meaning_zh: '水', status: 0, type: 'word', category: 'life', subcategory: 'diet' },
+    { id: 21, word: '커피', meaning_en: 'coffee', meaning_zh: '咖啡', status: 0, type: 'word', category: 'life', subcategory: 'diet' }
   ];
 
   // 旧版内置的「四十音」字母，迁移时从本地数据中移除
   var OLD_LETTER_WORDS = ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅡ', 'ㅣ', 'ㄱ', 'ㄴ', 'ㅁ', 'ㅅ'];
 
-  // 语义分类
+  // 语义分类（6 主类 + 待整理，含子类）
   var CATEGORIES = {
-    time: '📅 时间',
-    month: '🗓️ 月份',
-    occupation: '👥 职业',
-    food: '🍚 食物',
-    drink: '🥤 饮品',
-    person: '🧍 人称',
-    number: '🔢 数字',
-    color: '🎨 颜色',
-    life: '🏠 生活',
-    verb: '🎬 动词',
-    adjective: '✨ 形容词',
-    uncategorized: '📦 未分类'
+    health: '👤 人与健康',
+    life: '🏠 生活场景',
+    society: '🎓 学习工作与社会',
+    nature: '🌿 时间数量与自然',
+    action: '🏃 动作行为',
+    function: '🧩 性质与功能词',
+    inbox: '📥 待整理'
   };
-  var CATEGORY_ORDER = ['time', 'month', 'occupation', 'food', 'drink', 'person', 'number', 'color', 'life', 'verb', 'adjective', 'uncategorized'];
+  var CATEGORY_ORDER = ['health', 'life', 'society', 'nature', 'action', 'function', 'inbox'];
+
+  var SUB_LABELS = {
+    family: '👨‍👩‍👧 家庭', occupation: '💼 职业', body: '🦵 身体', hospital: '🏥 医院', emotion: '😊 情绪',
+    daily: '👕 衣食住行', shopping: '🛒 购物', transport: '🚇 交通', diet: '🍜 饮食',
+    school: '🏫 学校', work: '💻 职场', exam: '📝 考试', culture: '🏛️ 社会文化',
+    time: '🕐 时间', number: '🔢 数字', measure: '⚖️ 量词', weather: '🌦️ 天气', animal_plant: '🐾 动植物',
+    daily_action: '🛏️ 日常动作', move: '🚶 移动', give_take: '🤝 给予取得', think_express: '💭 思考表达',
+    adjective: '🎨 形容词', adverb: '💫 副词', pronoun: '🙋 代词', particle: '🔗 助词', conjunction: '🔀 连接词', idiom: '💬 惯用语'
+  };
+
+  var SUB_ORDER = {
+    health: ['family', 'occupation', 'body', 'hospital', 'emotion'],
+    life: ['daily', 'shopping', 'transport', 'diet'],
+    society: ['school', 'work', 'exam', 'culture'],
+    nature: ['time', 'number', 'measure', 'weather', 'animal_plant'],
+    action: ['daily_action', 'move', 'give_take', 'think_express'],
+    function: ['adjective', 'adverb', 'pronoun', 'particle', 'conjunction', 'idiom'],
+    inbox: []
+  };
 
   function classifyCard(word, en, zh) {
     var z = String(zh || '');
     var e = String(en || '').toLowerCase();
-    if (/月/.test(z)) return 'month';
-    if (/星期|周|今天|明天|昨天|时间|小时|分钟|年|日/.test(z) || /day|week|time|year/.test(e)) return 'time';
-    if (/老师|医生|护士|警察|厨师|职员|司机|工人|老板/.test(z) || /teacher|doctor|nurse|police|cook|worker/.test(e)) return 'occupation';
-    if (/饭|米|面|肉|菜|水果|苹果|蛋|泡菜/.test(z) || /rice|bread|meat|food|fruit|apple|egg|kimchi/.test(e)) return 'food';
-    if (/水|牛奶|咖啡|茶|酒|饮料|果汁/.test(z) || /water|milk|coffee|tea|drink|juice/.test(e)) return 'drink';
-    if (/学生|朋友|家人|父母|孩子|人/.test(z) || /student|friend|person|family|people/.test(e)) return 'person';
-    if (/[一二三四五六七八九十百千零]/.test(z)) return 'number';
-    if (/红|蓝|黑|白|绿|黄|紫|粉|颜色/.test(z) || /red|blue|black|white|green|yellow|color/.test(e)) return 'color';
-    if (/吃|喝|去|来|做|看|听|说|买|走|学|喜欢|爱/.test(z) || /eat|drink|go|come|do|see|listen|speak|buy|walk|like/.test(e)) return 'verb';
-    if (/大|小|好|坏|新|旧|快|慢|多|少|美/.test(z) || /big|small|good|bad|new|old|fast|slow/.test(e)) return 'adjective';
-    if (/家|房子|书|桌子|椅子|门|窗|衣服|鞋/.test(z) || /house|book|table|chair|door|window|clothes/.test(e)) return 'life';
-    return 'uncategorized';
+    if (/老师|医生|护士|警察|厨师|职员|司机|工人|老板/.test(z) || /teacher|doctor|nurse|police|cook|worker/.test(e)) return { category: 'health', subcategory: 'occupation' };
+    if (/家人|父母|爸爸|妈妈|孩子|朋友|兄弟|姐妹|人/.test(z) || /father|mother|family|friend|person/.test(e)) return { category: 'health', subcategory: 'family' };
+    if (/身体|头|手|脚|眼|鼻|嘴|耳朵|腿|头发|脸/.test(z) || /head|hand|foot|eye|nose|mouth|body|hair|face/.test(e)) return { category: 'health', subcategory: 'body' };
+    if (/医院|药|生病|感冒|发烧|疼痛/.test(z) || /hospital|medicine|sick/.test(e)) return { category: 'health', subcategory: 'hospital' };
+    if (/高兴|难过|生气|害怕|开心|伤心|情绪|幸福|喜欢|爱/.test(z) || /happy|sad|angry|afraid|emotion|love/.test(e)) return { category: 'health', subcategory: 'emotion' };
+    if (/饭|米|面|肉|菜|水果|苹果|蛋|泡菜|水|牛奶|咖啡|茶|酒|饮料|果汁/.test(z) || /rice|bread|meat|food|fruit|apple|egg|kimchi|water|milk|coffee|tea|juice/.test(e)) return { category: 'life', subcategory: 'diet' };
+    if (/衣服|鞋|裤|帽|裙|穿|住/.test(z) || /clothes|shoe|hat|dress/.test(e)) return { category: 'life', subcategory: 'daily' };
+    if (/车|公交|地铁|火车|飞机|交通|路|站/.test(z) || /car|bus|train|plane|subway/.test(e)) return { category: 'life', subcategory: 'transport' };
+    if (/商店|钱|价格|贵|便宜|购物|买|卖/.test(z) || /shop|money|price|buy|sell/.test(e)) return { category: 'life', subcategory: 'shopping' };
+    if (/家|房子|门|窗|桌|椅|床|房间/.test(z) || /house|door|window|table|chair|bed|room/.test(e)) return { category: 'life', subcategory: 'daily' };
+    if (/学校|学生|书|作业|课|教室/.test(z) || /school|student|book|homework|class/.test(e)) return { category: 'society', subcategory: 'school' };
+    if (/公司|上班|会议|职场|工作/.test(z) || /office|work|meeting/.test(e)) return { category: 'society', subcategory: 'work' };
+    if (/考试|测验|题目|成绩|分数/.test(z) || /exam|test|score/.test(e)) return { category: 'society', subcategory: 'exam' };
+    if (/文化|历史|国家|社会|节日|法律/.test(z) || /culture|history|country|society/.test(e)) return { category: 'society', subcategory: 'culture' };
+    if (/星期|周|今天|明天|昨天|时间|小时|分钟|年|日|月/.test(z) || /day|week|time|year|month|hour|minute/.test(e)) return { category: 'nature', subcategory: 'time' };
+    if (/[一二三四五六七八九十百千零]/.test(z)) return { category: 'nature', subcategory: 'number' };
+    if (/天气|晴|雨|雪|风|冷|热|气温/.test(z) || /weather|rain|snow|wind/.test(e)) return { category: 'nature', subcategory: 'weather' };
+    if (/动物|植物|猫|狗|鸟|花|树|鱼|马/.test(z) || /animal|plant|cat|dog|bird|flower|tree|fish/.test(e)) return { category: 'nature', subcategory: 'animal_plant' };
+    if (/个|只|张|件|本|名|位|台/.test(z)) return { category: 'nature', subcategory: 'measure' };
+    if (/吃|喝|做|看|听|说|写|读|学|睡|起床|洗|穿/.test(z) || /eat|drink|do|see|listen|speak|write|read|sleep/.test(e)) return { category: 'action', subcategory: 'daily_action' };
+    if (/去|来|走|跑|回|出发|到达|移动/.test(z) || /go|come|walk|run|return|move/.test(e)) return { category: 'action', subcategory: 'move' };
+    if (/给|拿|得到|收到|送|借|还给/.test(z) || /give|take|get|receive|send|borrow/.test(e)) return { category: 'action', subcategory: 'give_take' };
+    if (/想|思考|知道|觉得|认为|表达|相信|记得/.test(z) || /think|know|feel|express|believe/.test(e)) return { category: 'action', subcategory: 'think_express' };
+    if (/大|小|好|坏|新|旧|快|慢|多|少|美|红|蓝|黑|白|绿|黄|颜色/.test(z) || /big|small|good|bad|new|old|fast|slow|color|red|blue|black|white|green|yellow/.test(e)) return { category: 'function', subcategory: 'adjective' };
+    if (/很|非常|常常|有时候|已经|还|也|最/.test(z) || /very|often|sometimes|already|also/.test(e)) return { category: 'function', subcategory: 'adverb' };
+    if (/我|你|他|她|我们|这|那|谁/.test(z) || /you|he|she|we|this|that|who/.test(e)) return { category: 'function', subcategory: 'pronoun' };
+    if (/和|但是|因为|所以|然后|或者|可是/.test(z) || /and|but|because|so|then|or/.test(e)) return { category: 'function', subcategory: 'conjunction' };
+    return { category: 'inbox', subcategory: '' };
   }
 
   var cards = [];
@@ -129,6 +159,12 @@
   var editEn = document.getElementById('editEn');
   var editZh = document.getElementById('editZh');
   var editCategory = document.getElementById('editCategory');
+  var editSubcategory = document.getElementById('editSubcategory');
+  var categoryView = document.getElementById('categoryView');
+  var categoryTitle = document.getElementById('categoryTitle');
+  var categoryChips = document.getElementById('categoryChips');
+  var categoryList = document.getElementById('categoryList');
+  var btnCategoryBack = document.getElementById('btnCategoryBack');
   var btnEditCancel = document.getElementById('btnEditCancel');
   var btnEditSave = document.getElementById('btnEditSave');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
@@ -152,7 +188,12 @@
           return true;
         });
         cards.forEach(function (c) {
-          if (!c.category) { c.category = classifyCard(c.word, c.meaning_en, c.meaning_zh); dirty = true; }
+          if (c.subcategory === undefined) {
+            var cls = classifyCard(c.word, c.meaning_en, c.meaning_zh);
+            c.category = cls.category;
+            c.subcategory = cls.subcategory;
+            dirty = true;
+          }
         });
         var existing = {};
         var nextId = 0;
@@ -161,7 +202,7 @@
         var changed = dirty;
         SEED.forEach(function (s) {
           if (!existing[s.word]) {
-            cards.push({ id: nextId++, word: s.word, meaning_en: s.meaning_en, meaning_zh: s.meaning_zh, status: s.status, type: s.type, category: s.category });
+            cards.push({ id: nextId++, word: s.word, meaning_en: s.meaning_en, meaning_zh: s.meaning_zh, status: s.status, type: s.type, category: s.category, subcategory: s.subcategory });
             existing[s.word] = true;
             changed = true;
           }
@@ -381,7 +422,8 @@
     var added = 0, skipped = 0;
     parsed.forEach(function (p) {
       if (existing[p.word]) { skipped++; return; }
-      cards.push({ id: nextId++, word: p.word, meaning_en: p.meaning_en, meaning_zh: p.meaning_zh, status: 0, type: 'word', category: classifyCard(p.word, p.meaning_en, p.meaning_zh) });
+      var cls = classifyCard(p.word, p.meaning_en, p.meaning_zh);
+      cards.push({ id: nextId++, word: p.word, meaning_en: p.meaning_en, meaning_zh: p.meaning_zh, status: 0, type: 'word', category: cls.category, subcategory: cls.subcategory });
       existing[p.word] = true;
       added++;
     });
@@ -421,33 +463,76 @@
       return;
     }
 
-    var groups = [];
     CATEGORY_ORDER.forEach(function (key) {
-      var list = cards.filter(function (c) { return (c.category || 'uncategorized') === key; });
-      if (list.length) groups.push({ key: key, cards: list });
-    });
-    groups.forEach(function (g) {
-      libraryList.appendChild(buildGroupHeader(g.key, g.cards.length));
-      var body = document.createElement('div');
-      body.className = 'lib-group-body';
-      g.cards.forEach(function (c) { body.appendChild(buildLibraryRow(c)); });
-      libraryList.appendChild(body);
+      var count = cards.filter(function (c) { return (c.category || 'inbox') === key; }).length;
+      var item = document.createElement('button');
+      item.className = 'lib-cat-item';
+      item.innerHTML =
+        '<span class="lib-cat-label">' + CATEGORIES[key] + '</span>' +
+        '<span class="lib-cat-count">' + count + ' 词</span>' +
+        '<span class="lib-cat-chevron">›</span>';
+      item.addEventListener('click', function () { openCategory(key); });
+      libraryList.appendChild(item);
     });
   }
 
-  function buildGroupHeader(key, count) {
+  var currentCategory = 'health';
+  var currentSub = 'all';
+
+  function openCategory(key) {
+    currentCategory = key;
+    currentSub = 'all';
+    categoryView.classList.add('show');
+    renderCategory();
+  }
+
+  function closeCategory() {
+    categoryView.classList.remove('show');
+  }
+
+  function renderCategory() {
+    categoryTitle.textContent = CATEGORIES[currentCategory] || '分类';
+    var subs = SUB_ORDER[currentCategory] || [];
+
+    categoryChips.innerHTML = '';
+    categoryChips.style.display = subs.length > 0 ? 'flex' : 'none';
+    if (subs.length > 0) {
+      categoryChips.appendChild(buildChip('all', '全部'));
+      subs.forEach(function (s) {
+        categoryChips.appendChild(buildChip(s, SUB_LABELS[s] || s));
+      });
+    }
+
+    var list = cards.filter(function (c) {
+      return (c.category || 'inbox') === currentCategory &&
+        (currentSub === 'all' || c.subcategory === currentSub);
+    });
+
+    categoryList.innerHTML = '';
+    if (list.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'text-center text-[14px] text-[#B8B8B8] py-16';
+      empty.textContent = '这个分类下还没有单词';
+      categoryList.appendChild(empty);
+    } else {
+      list.forEach(function (c) { categoryList.appendChild(buildLibraryRow(c)); });
+    }
+  }
+
+  function buildChip(key, label) {
     var btn = document.createElement('button');
-    btn.className = 'lib-group-head';
-    btn.innerHTML =
-      '<span class="lib-group-title">' + (CATEGORIES[key] || '未分类') + '</span>' +
-      '<span class="lib-group-count">' + count + '</span>' +
-      '<span class="lib-group-chevron">▾</span>';
+    btn.className = 'sub-chip' + (currentSub === key ? ' active' : '');
+    btn.textContent = label;
     btn.addEventListener('click', function () {
-      var body = btn.nextElementSibling;
-      if (body) body.classList.toggle('collapsed');
-      btn.classList.toggle('collapsed');
+      currentSub = key;
+      renderCategory();
     });
     return btn;
+  }
+
+  function refreshViews() {
+    renderLibrary();
+    if (categoryView.classList.contains('show')) renderCategory();
   }
 
   function buildLibraryRow(card) {
@@ -505,7 +590,7 @@
     if (!card) return;
     card.status = (card.status === 1) ? 2 : 1;
     saveCards();
-    renderLibrary();
+    refreshViews();
   }
 
   function statusLabel(status) {
@@ -529,7 +614,9 @@
     editWord.value = card.word;
     editEn.value = card.meaning_en || '';
     editZh.value = card.meaning_zh || '';
-    editCategory.value = card.category || 'uncategorized';
+    editCategory.value = card.category || 'inbox';
+    populateSubcategorySelect();
+    editSubcategory.value = card.subcategory || '';
     editOverlay.classList.add('show');
   }
 
@@ -547,9 +634,10 @@
     card.meaning_en = editEn.value.trim();
     card.meaning_zh = editZh.value.trim();
     card.category = editCategory.value;
+    card.subcategory = editSubcategory.value || '';
     saveCards();
     closeEdit();
-    renderLibrary();
+    refreshViews();
     showToast('已保存');
   }
 
@@ -563,13 +651,29 @@
     });
   }
 
+  function populateSubcategorySelect() {
+    editSubcategory.innerHTML = '';
+    var subs = SUB_ORDER[editCategory.value] || [];
+    if (subs.length === 0) {
+      editSubcategory.style.display = 'none';
+    } else {
+      editSubcategory.style.display = '';
+      subs.forEach(function (s) {
+        var opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = SUB_LABELS[s];
+        editSubcategory.appendChild(opt);
+      });
+    }
+  }
+
   function deleteCard(id) {
     var card = findCard(id);
     if (!card) return;
     confirmAction('删除卡片', '确定删除「' + card.word + '」吗？删除后不可恢复。', function () {
       cards = cards.filter(function (c) { return c.id !== id; });
       saveCards();
-      renderLibrary();
+      refreshViews();
       showToast('已删除');
     }, true);
   }
@@ -1106,6 +1210,8 @@
   btnBackupAction.addEventListener('click', backupAction);
   btnEditCancel.addEventListener('click', closeEdit);
   btnEditSave.addEventListener('click', saveEdit);
+  editCategory.addEventListener('change', populateSubcategorySelect);
+  btnCategoryBack.addEventListener('click', closeCategory);
   btnSaveKey.addEventListener('click', saveApiKey);
   btnOpenQuiz.addEventListener('click', openQuiz);
   btnQuizBack.addEventListener('click', closeQuiz);
@@ -1131,6 +1237,7 @@
   loadCards();
   apiKeyInput.value = getApiKey();
   populateCategorySelect();
+  populateSubcategorySelect();
   switchTab('learn');
 
   // 注册 Service Worker，让「添加到主屏幕」的 App 自动更新

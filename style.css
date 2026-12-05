@@ -496,40 +496,81 @@ body {
   color: #8E8E8E;
 }
 
-/* 词库分组 */
-.lib-group-head {
+/* 词库主类入口 */
+.lib-cat-item {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 4px 8px;
-  background: none;
+  gap: 10px;
+  background: #fff;
   border: none;
+  border-radius: 20px;
+  box-shadow: 0 2px 12px rgb(0, 0, 0, 0.03);
+  padding: 16px 18px;
   cursor: pointer;
+  text-align: left;
+  margin-bottom: 12px;
 }
-.lib-group-title {
-  font-size: 13px;
+.lib-cat-label {
+  font-size: 15px;
   font-weight: 600;
-  color: #8E8E8E;
+  color: #2C2C2C;
 }
-.lib-group-count {
-  font-size: 11px;
-  color: #B8B8B8;
-  background: #F1F0EE;
-  border-radius: 999px;
-  padding: 1px 8px;
-}
-.lib-group-chevron {
-  margin-left: auto;
+.lib-cat-count {
   font-size: 12px;
-  color: #C9C4BD;
-  transition: transform .2s;
+  color: #B8B8B8;
 }
-.lib-group-head.collapsed .lib-group-chevron { transform: rotate(-90deg); }
-.lib-group-body {
+.lib-cat-chevron {
+  margin-left: auto;
+  font-size: 18px;
+  color: #C9C4BD;
+}
+
+/* 分类子页 */
+.cat-view {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #F9F8F6;
+  display: none;
+  flex-direction: column;
+}
+.cat-view.show { display: flex; }
+.cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 16px) 12px 8px;
+}
+.cat-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 24px 32px;
+}
+.cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0 16px;
+}
+.sub-chip {
+  border: none;
+  background: #fff;
+  color: #8E8E8E;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 1px 6px rgb(0, 0, 0, 0.03);
+  transition: color .15s, background .15s;
+}
+.sub-chip.active {
+  background: #A3B1C6;
+  color: #fff;
+}
+.cat-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-bottom: 6px;
 }
-.lib-group-body.collapsed { display: none; }

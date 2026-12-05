@@ -206,6 +206,22 @@
     <div class="quiz-body" id="quizBody"></div>
   </div>
 
+  <!-- 分类子页 -->
+  <div class="cat-view" id="categoryView">
+    <header class="cat-head">
+      <button id="btnCategoryBack" class="flex h-9 items-center gap-0.5 rounded-full px-2 text-[#2C2C2C] transition-colors active:bg-black/5">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+        <span class="text-[15px] font-medium">返回</span>
+      </button>
+      <div class="text-[15px] font-medium tracking-[0.02em] text-[#B8B8B8]" id="categoryTitle">分类</div>
+      <div class="h-9 w-9"></div>
+    </header>
+    <div class="cat-body">
+      <div class="cat-chips" id="categoryChips"></div>
+      <div class="cat-list" id="categoryList"></div>
+    </div>
+  </div>
+
   <!-- 编辑单词遮罩 -->
   <div class="overlay" id="editOverlay">
     <div class="w-full max-w-[360px] rounded-[32px] bg-white p-7 shadow-[0_20px_60px_rgb(0,0,0,0.12)]">
@@ -215,6 +231,7 @@
         <input id="editEn" placeholder="英文释义" autocomplete="off" spellcheck="false" class="h-12 w-full rounded-[16px] border-0 bg-[#F5F3EF] px-4 text-[16px] text-[#2C2C2C]">
         <input id="editZh" placeholder="中文释义" autocomplete="off" spellcheck="false" class="h-12 w-full rounded-[16px] border-0 bg-[#F5F3EF] px-4 text-[16px] text-[#2C2C2C]">
         <select id="editCategory" class="h-12 w-full rounded-[16px] border-0 bg-[#F5F3EF] px-4 text-[16px] text-[#2C2C2C]"></select>
+        <select id="editSubcategory" class="h-12 w-full rounded-[16px] border-0 bg-[#F5F3EF] px-4 text-[16px] text-[#2C2C2C]"></select>
       </div>
       <div class="mt-6 flex gap-3">
         <button class="h-12 flex-1 rounded-full bg-[#F1F0EE] text-[15px] font-medium text-[#8E8E8E] transition-transform active:scale-[0.98]" id="btnEditCancel">取消</button>
